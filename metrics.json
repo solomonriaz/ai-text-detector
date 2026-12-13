@@ -1,0 +1,64 @@
+{
+  "setup": {
+    "train": 8000,
+    "validation": 2000,
+    "test": 3000,
+    "adversarial_extra_ai": 1500,
+    "questions_used": 8818,
+    "seed": 11
+  },
+  "shortcut_spacing_rule": {
+    "roc_auc_raw_text": 0.9142,
+    "roc_auc_after_clean": 0.7161
+  },
+  "length_only_baseline_roc_auc": 0.7161,
+  "clean_test": {
+    "tfidf": {
+      "roc_auc": 0.9946,
+      "ai_caught_at_val_threshold": 0.9253,
+      "human_flagged_at_val_threshold": 0.0113
+    },
+    "gpt2_logprob": {
+      "roc_auc": 0.9954,
+      "ai_caught_at_val_threshold": 0.9593,
+      "human_flagged_at_val_threshold": 0.0113
+    }
+  },
+  "paraphrased_test": {
+    "tfidf": {
+      "roc_auc": 0.9791,
+      "ai_caught_at_val_threshold": 0.6767,
+      "human_flagged_at_val_threshold": 0.0113
+    },
+    "gpt2_logprob": {
+      "roc_auc": 0.9606,
+      "ai_caught_at_val_threshold": 0.4373,
+      "human_flagged_at_val_threshold": 0.0113
+    }
+  },
+  "hardened_tfidf": {
+    "clean_test": {
+      "roc_auc": 0.9928,
+      "ai_caught_at_val_threshold": 0.9347,
+      "human_flagged_at_val_threshold": 0.02
+    },
+    "paraphrased_test": {
+      "roc_auc": 0.9937,
+      "ai_caught_at_val_threshold": 0.9353,
+      "human_flagged_at_val_threshold": 0.02
+    }
+  },
+  "control_more_clean_data_tfidf": {
+    "clean_test": {
+      "roc_auc": 0.9952,
+      "ai_caught_at_val_threshold": 0.94,
+      "human_flagged_at_val_threshold": 0.012
+    },
+    "paraphrased_test": {
+      "roc_auc": 0.9801,
+      "ai_caught_at_val_threshold": 0.7013,
+      "human_flagged_at_val_threshold": 0.012
+    }
+  },
+  "paraphrase_word_jaccard_mean": 0.414
+}

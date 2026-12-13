@@ -1,0 +1,7 @@
+torch==2.15.0
+transformers==5.27.1
+scikit-learn==1.10.0
+numpy==2.5.5
+scipy==1.18.1
+sentencepiece
+pytest
