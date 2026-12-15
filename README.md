@@ -1,5 +1,7 @@
 # ai-text-detector
 
+[![tests](https://github.com/solomonriaz/ai-text-detector/actions/workflows/tests.yml/badge.svg)](https://github.com/solomonriaz/ai-text-detector/actions/workflows/tests.yml)
+
 Detecting ChatGPT-written answers, attacking the detectors with a
 paraphrasing "humanizer", then hardening one with adversarial training.
 Every result is a measured before-and-after on held-out questions from
