@@ -7,6 +7,11 @@ paraphrasing "humanizer", then hardening one with adversarial training.
 Every result is a measured before-and-after on held-out questions from
 HC3.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/results-dark.svg">
+  <img src="assets/results-light.svg" alt="Paraphrasing hides AI text, until a detector trains on paraphrases. GPT-2 statistics 95.9% original, 43.7% paraphrased; TF-IDF 92.5% original, 67.7% paraphrased; TF-IDF, trained on both 93.5% original, 93.5% paraphrased">
+</picture>
+
 ## Setup
 
 - **Data:** HC3 (Guo et al., 2023): questions from Reddit ELI5, finance,
