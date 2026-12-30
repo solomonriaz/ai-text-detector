@@ -8,6 +8,7 @@
     done
     python newer.py score before
     python newer.py test
+    python newer.py check FILE              # what the trained detector says of a text
 
 HC3 and Ghostbuster hold early ChatGPT, GPT-3.5 and an early Claude. This trains on
 about 100 AI models and many kinds of human writing instead (scripts/download_newer.py
@@ -39,6 +40,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from src.detector import WordStream, threshold_at
+from src.text import plain
 
 ROOT = pathlib.Path(__file__).resolve().parent
 DATA, MODELS = ROOT / "data" / "newer", ROOT / "models" / "newer"
@@ -188,9 +190,13 @@ def test() -> None:
     val = d.part == "validation"
     layer = make_pipeline(StandardScaler(), LogisticRegression()).fit(d.loc[val, columns].to_numpy(), d.label[val])
     d["combined_score"] = layer.decision_function(d[columns].to_numpy())
+    limits = {"before": 0.0}  # its own limit is already taken off
     for name in DETECTORS:
         s = d[f"{name}_score"]
-        d[name] = s > (0 if name == "before" else threshold_at(d.label[val].to_numpy(), s[val].to_numpy(), FALSE_POSITIVES))
+        if name != "before":
+            limits[name] = threshold_at(d.label[val].to_numpy(), s[val].to_numpy(), FALSE_POSITIVES)
+        d[name] = s > limits[name]
+    (MODELS / "joined.pkl").write_bytes(pickle.dumps((layer, limits["combined"])))
 
     pool = pd.read_parquet(DATA / "train.parquet", columns=["part", "label", "model"])
     pool = pool[pool.part == "train"]
@@ -205,6 +211,17 @@ def test() -> None:
     print(json.dumps({k: v["all"] for k, v in results["tests"].items()}, indent=2))
 
 
+def load():
+    """The trained detector: a score for each text, over 0 if it reads as AI-written."""
+    from experiment import device
+    from src.neural import Neural
+    words = pickle.loads((MODELS / "words.pkl").read_bytes())
+    neural = [Neural(device(), MODELS / part) for part in NEURAL]
+    layer, limit = pickle.loads((MODELS / "joined.pkl").read_bytes())
+    return lambda texts: layer.decision_function(
+        np.c_[words.score(texts), np.mean([n.score(texts) for n in neural], axis=0)]) - limit
+
+
 if __name__ == "__main__":
     match sys.argv[1:]:
         case ["train", part] if part in PARTS:
@@ -213,5 +230,8 @@ if __name__ == "__main__":
             score(part)
         case ["test"]:
             test()
+        case ["check", path]:
+            over = load()([plain(pathlib.Path(path).read_text())])[0]
+            print(f"{'AI-written' if over > 0 else 'no sign of AI'} ({over:+.1f}; it says AI above 0)")
         case _:
             sys.exit(__doc__)

@@ -41,6 +41,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 355
     strategy:
+      fail-fast: false
       matrix: &parts {part: [words, electra, roberta, deberta]}
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +59,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 240
     strategy:
+      fail-fast: false
       matrix: *parts
     steps:
       - uses: actions/checkout@v4
@@ -109,4 +111,5 @@ jobs:
           name: newer-results
           path: |
             metrics_newer.json
+            models/newer/joined.pkl
             models/newer/scores.parquet
