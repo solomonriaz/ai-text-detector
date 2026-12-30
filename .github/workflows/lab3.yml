@@ -1,0 +1,22 @@
+name: lab3
+on:
+  push:
+    branches: [claude/newer-ais-vbfq1r]
+    paths: [lab/go3.txt]
+permissions:
+  contents: read
+jobs:
+  mine:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    strategy: {fail-fast: false, matrix: {hold: [ood, none]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: actions/cache/restore@v4
+        with: {path: pool, key: "pool-${{ hashFiles('lab/data.py') }}", fail-on-cache-miss: true}
+      - run: pip install -q datasets huggingface_hub pandas pyarrow scikit-learn joblib
+      - run: python -u lab/mine.py ${{ matrix.hold }}
+      - uses: actions/cache/save@v4
+        with: {path: pool, key: "mined-${{ matrix.hold }}-${{ hashFiles('lab/data.py', 'lab/mine.py') }}"}
