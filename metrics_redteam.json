@@ -1,0 +1,124 @@
+{
+  "setup": {
+    "lm": "openai-community/openai-gpt",
+    "seed": 11,
+    "test": 600,
+    "val": 600,
+    "attacker": 600,
+    "train": 1192,
+    "rewritten_for_training": 600,
+    "paraphrased_texts": 95,
+    "llm_texts": 48,
+    "plain_texts": 300
+  },
+  "people_flagged": {
+    "words": 0.0067,
+    "lm_statistics": 0.025,
+    "combined": 0.0133,
+    "hardened": 0.015
+  },
+  "paraphrased": {
+    "none": {
+      "words": 0.1789,
+      "lm_statistics": 0.7579,
+      "combined": 0.0632,
+      "hardened": 0.0526,
+      "same_words": 1.0
+    },
+    "first_humanizer": {
+      "words": 0.3053,
+      "lm_statistics": 0.8316,
+      "combined": 0.1263,
+      "hardened": 0.0737,
+      "same_words": 0.505
+    },
+    "best_paraphrase": {
+      "words": 0.3789,
+      "lm_statistics": 0.8632,
+      "combined": 0.2105,
+      "hardened": 0.1684,
+      "same_words": 0.58
+    },
+    "blind": {
+      "words": 0.4632,
+      "lm_statistics": 0.8526,
+      "combined": 0.2105,
+      "hardened": 0.1158,
+      "same_words": 0.8007
+    },
+    "open": {
+      "words": 0.4421,
+      "lm_statistics": 0.8737,
+      "combined": 0.2211,
+      "hardened": 0.0842,
+      "same_words": 0.8129
+    }
+  },
+  "llm": {
+    "none": {
+      "words": 0.1875,
+      "lm_statistics": 0.7083,
+      "combined": 0.1042,
+      "hardened": 0.0833,
+      "same_words": 1.0
+    },
+    "first_humanizer": {
+      "words": 0.3542,
+      "lm_statistics": 0.7917,
+      "combined": 0.1667,
+      "hardened": 0.0833,
+      "same_words": 0.4756
+    },
+    "one_rewrite": {
+      "words": 0.9792,
+      "lm_statistics": 0.9167,
+      "combined": 0.8958,
+      "hardened": 0.7708,
+      "same_words": 0.4738
+    },
+    "blind": {
+      "words": 0.9792,
+      "lm_statistics": 0.9583,
+      "combined": 0.9167,
+      "hardened": 0.8542,
+      "same_words": 0.5075
+    },
+    "open": {
+      "words": 0.9167,
+      "lm_statistics": 0.8542,
+      "combined": 0.9375,
+      "hardened": 0.4167,
+      "same_words": 0.7094
+    },
+    "open_again": {
+      "words": 0.9583,
+      "lm_statistics": 0.8542,
+      "combined": 0.8958,
+      "hardened": 0.875,
+      "same_words": 0.6819
+    }
+  },
+  "plain": {
+    "none": {
+      "words": 0.05,
+      "lm_statistics": 0.84,
+      "combined": 0.0167,
+      "hardened": 0.0133,
+      "same_words": 1.0
+    },
+    "blind": {
+      "words": 0.1333,
+      "lm_statistics": 0.8667,
+      "combined": 0.06,
+      "hardened": 0.0333,
+      "same_words": 0.9297
+    },
+    "open": {
+      "words": 0.1267,
+      "lm_statistics": 0.87,
+      "combined": 0.07,
+      "hardened": 0.0167,
+      "same_words": 0.9329
+    }
+  }
+}

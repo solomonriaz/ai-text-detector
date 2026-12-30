@@ -1,7 +1,8 @@
 """AI-text detection on HC3, attacked with a paraphrasing "humanizer",
 then hardened with adversarial training.
 
-    python scripts/download.py && python experiment.py
+    python scripts/download.py && python scripts/download_vectors.py
+    python experiment.py
 
 Steps:
 1. Show HC3's spacing shortcut, then remove it from both classes.
@@ -13,6 +14,10 @@ Steps:
    and measure how much detection recovers, and what it costs on human text.
 5. Combine the word model with GPT-2's statistics, with and without those
    paraphrases in training.
+6. Strengthen the attack (src/humanize.py): paraphrase each sentence several
+   ways and choose among them, and among word swaps, until a detector is
+   satisfied. "Blind" uses a detector the attacker trained on questions of its
+   own, "open" the combined detector itself.
 
 Paraphrases are cached in cache/. Writes metrics.json.
 """
@@ -31,7 +36,8 @@ from src.text import clean
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SEED = 11
-N_TRAIN, N_VAL, N_TEST, N_ADV = 4000, 1000, 1500, 1500
+N_TRAIN, N_VAL, N_TEST, N_ADV, N_ATTACKER = 4000, 1000, 1500, 1500, 1000
+N_ATTACKED, N_WAYS = 300, 8  # answers the stronger humanizer rewrites, and paraphrases of each sentence
 MIN_CHARS, MAX_CHARS = 200, 1500
 
 
@@ -155,6 +161,9 @@ def main() -> None:
     # two answers share a group, and so does each extra paraphrase.
     question = np.r_[np.arange(len(tr_h)), np.arange(len(tr_a))]
     F_adv = scorer.features(adv_para)
+    detectors = {"tfidf": (lambda t, F: tfidf(t), thr_tfidf),
+                 "gpt2_logprob": (lambda t, F: ppl_score(F), thr_ppl),
+                 "hardened_tfidf": (lambda t, F: hard(t), thr_hard)}
     for name, texts, stats, y, groups in [
             ("combined", tr, F_tr, y_tr, question),
             ("combined_hardened", tr2, np.r_[F_tr, F_adv], y_tr2,
@@ -164,6 +173,29 @@ def main() -> None:
         results[name] = {
             "clean_test": report(y_te, both.score(te, F_te), thr_both),
             "paraphrased_test": report(y_te, both.score(attacked, F_attacked), thr_both)}
+        detectors[name] = (both.score, thr_both)
+
+    # 6. The stronger humanizer, on part of the test set because it is slow.
+    from src.humanize import Humanizer, Synonyms, WordSwapper
+    some = te_a_c[:N_ATTACKED]
+    ways = cached("test_ai_alternatives", some, lambda t: para.alternatives(t, N_WAYS))
+    at_h, at_a, _ = take(N_ATTACKER, pos)
+    held = N_ATTACKER // 4  # the attacker's own human texts, to see where human scores lie
+    at, y_at = [clean(t) for t in at_h[held:] + at_a[held:]], np.repeat([0, 1], N_ATTACKER - held)
+    own = Combined().fit(at, scorer.features(at), y_at, np.tile(np.arange(N_ATTACKER - held), 2))
+    combined, thr_combined = detectors["combined"]
+    swapper = WordSwapper(Synonyms(), scorer)
+    own_score = lambda t: own.score(t, scorer.features(t))
+    blind = Humanizer(swapper, fit_tfidf(at, y_at), own_score,
+                      float(np.median(own_score([clean(t) for t in at_h[:held]]))))
+    open_ = Humanizer(swapper, tfidf, lambda t: combined(t, scorer.features(t)), thr_combined)
+    results["stronger_humanizer_ai_caught"] = {}
+    for attack, texts in [("none", some), ("one_paraphrase", te_a_para[:N_ATTACKED]),
+                          ("blind", cached("test_ai_blind", some, lambda t: blind.rewrite(t, ways))),
+                          ("open", cached("test_ai_open", some, lambda t: open_.rewrite(t, ways)))]:
+        F = scorer.features(texts)
+        results["stronger_humanizer_ai_caught"][attack] = {
+            name: round(float((score(texts, F) > thr).mean()), 4) for name, (score, thr) in detectors.items()}
 
     # How much did the paraphraser change the text? (word overlap)
     def overlap(a, b):
