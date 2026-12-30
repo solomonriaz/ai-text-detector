@@ -13,10 +13,13 @@ jobs:
       fail-fast: false
       matrix:
         run:
-          - "linear.py ood"
-          - "linear.py none"
-          - "train.py --model distilroberta-base --minutes 6 --save out"
-          - "train.py --model microsoft/deberta-v3-xsmall --minutes 6 --save out"
+          - "train.py --model distilroberta-base --minutes 100"
+          - "train.py --model FacebookAI/roberta-base --minutes 100"
+          - "train.py --model microsoft/deberta-v3-small --minutes 100"
+          - "train.py --model microsoft/deberta-v3-xsmall --minutes 100 --lr 8e-5"
+          - "train.py --model google/electra-base-discriminator --minutes 100"
+          - "train.py --model answerdotai/ModernBERT-base --minutes 100"
+          - "train.py --model nreimers/MiniLM-L6-H384-uncased --minutes 100 --lr 8e-5"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

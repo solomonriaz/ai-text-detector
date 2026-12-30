@@ -12,7 +12,7 @@ def load(hold):
         p.loc[out & (p.part == "train"), "part"] = "drop"
         p.loc[out & p.part.isin(["val", "dev"]), "part"] = "ood"
     keep = p[p.part == "train"]
-    ev = [g.sample(min(len(g), 700), random_state=1) for _, g in p[p.part.isin(["val", "dev", "ood"])].groupby(["part", "src", "label"])]
+    ev = [g.sample(min(len(g), 300), random_state=1) for _, g in p[p.part.isin(["val", "dev", "ood"])].groupby(["part", "src", "label"])]
     return keep.reset_index(drop=True), pd.concat(ev).reset_index(drop=True), t
 
 def weights(df):
