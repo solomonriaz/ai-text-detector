@@ -120,46 +120,62 @@ there is no HC3 result for it yet.
 ## A stronger humanizer
 
 The first humanizer rewrites a text once and hopes for the best.
-`src/humanize.py` adds an attacker who chooses:
+`src/humanize.py` edits one step at a time instead, the most useful edits
+first, and stops as soon as a detector is satisfied:
 
-1. **Best of several:** rewrite the text many ways and keep the version
-   that looks most human to a detector the attacker trained on other texts.
-2. **Word swaps:** replace telltale words with synonyms, contractions and
-   plainer phrases. A synonym must share a main sense in WordNet, be close
-   in counter-fitted word vectors, and fit the sentence as well to a
-   language model.
+1. **Sentences:** replace a sentence with one of several paraphrases of it,
+   if the paraphrase keeps every name and number and about the length.
+2. **Words:** swap telltale words for contractions, plainer phrases
+   (`src/phrases.py`) and synonyms. A synonym must share a main sense in
+   WordNet, be close in counter-fitted word vectors and fit the sentence to
+   a language model, and at most one word in eight may be swapped.
 
-`python redteam.py` tests both on Ghostbuster's texts, with the detectors,
-the attacker and the test each on separate assignments. Machine
-paraphrases published with the data stand in for the T5 model. They exist
-for 95 of the test texts, so these shares are rough. From
-`metrics_redteam.json`, the share of AI texts caught:
+`python redteam.py` tests it on Ghostbuster's texts. The detectors, the
+attacker and the test each have their own assignments. The *open* attacker
+runs the combined detector itself, as anyone can with a public repository.
+The *blind* one only has a detector it trained itself. From
+`metrics_redteam.json`, the share of AI texts that get past:
 
-| Rewrite | TF-IDF | LM statistics | Combined | Combined, hardened | Readability |
-|---|---:|---:|---:|---:|---:|
-| none | 82.1% | 24.2% | 93.7% | 94.7% | |
-| one paraphrase (the first humanizer) | 69.5% | 16.8% | 87.4% | 92.6% | 3.9 |
-| **best of 20 paraphrases** | 62.1% | 13.7% | 78.9% | 84.2% | 4.1 |
-| best of 20, then word swaps | 50.5% | 10.5% | 66.3% | 76.8% | 3.0 |
-| *Humans flagged (600 texts)* | 0.7% | 2.5% | 1.3% | 2.0% | |
+| Sentence paraphrases from | Attack | TF-IDF | Combined | Combined, hardened |
+|---|---|---:|---:|---:|
+| a language model (48 texts) | none | 18.8% | 10.4% | 8.3% |
+| | first humanizer | 35.4% | 16.7% | 8.3% |
+| | one relaxed rewrite, no detector used | 97.9% | 89.6% | 77.1% |
+| | blind | 97.9% | 91.7% | 85.4% |
+| | **open** | 91.7% | **93.8%** | 41.7% |
+| | open, against the hardened detector | 95.8% | 89.6% | **87.5%** |
+| Ghostbuster (95 texts) | first humanizer | 30.5% | 12.6% | 7.4% |
+| | open | 44.2% | 22.1% | 8.4% |
+| none, words only (300 texts) | none | 5.0% | 1.7% | 1.3% |
+| | open | 12.7% | 7.0% | 1.7% |
+| *Humans flagged (600 texts)* | | 0.7% | 1.3% | 1.5% |
 
-- **Choosing is a free win for the attacker.** The best of 20 gets past the
-  combined detector 21% of the time instead of 13%, and reads no worse.
-- **Word swaps get further but read worse.** With them, 34% get past the
-  combined detector. Readability drops by a point, and more sentences say
-  something slightly different ("artificial intelligence" became
-  "synthetic intelligence"). Looser limits on the swaps got past far more
-  often, but the texts were too garbled to count.
-- **Hardening helps, but doesn't close the gap.** Adding 600 swapped
-  versions of its own AI training texts lifts the combined detector from
-  66.3% to 76.8% on the strongest attack and from 78.9% to 84.2% on the
-  best paraphrase. It costs 0.7 points more humans flagged. The attacker
-  here did not adapt to the hardened detector.
+- **The paraphrases decide it.** With up to three good rewrites of each
+  sentence to choose from, 45 of 48 texts get past the combined detector.
+  With one so-so paraphrase for half of the sentences, about one in five
+  does. Word swaps alone barely help.
+- **A good rewrite needs no detector.** Asking a language model for plain,
+  relaxed wording got past 90% of the time by itself. The open attacker's
+  gain is that it changes less: about 70% of the text stays as it was.
+- **It still reads well.** An AI reader compared 30 texts with their
+  originals, in random order and without being told how they were made. The
+  open attack kept the meaning in 29 and scored 4.8 of 5 for readability.
+  The first humanizer kept it in 2, mostly because it cuts, and scored 4.1.
+  The blind attack kept it in 14 and scored 3.9, because it swaps more words
+  than it needs to.
+- **Why not 100%:** the three texts that are still caught are all fantasy or
+  science fiction stories. Most of their sentences had been reworded, so it
+  is probably the subject and the imagery that give them away, and those
+  can't change without changing the story.
+- **Hardening works until the attacker looks.** Training on swapped texts and
+  on the rewrites of other texts cuts the open attack from 94% to 42%. Run
+  against the hardened detector, the same attack is back at 88%.
 
-Readability is the mean of 1 to 5 scores that an AI reader gave to 30 texts,
-in random order and without being told how they were made. The LM statistics
-are from GPT-1. The T5 version of this attack is step 6 of `experiment.py`,
-and has no result yet.
+The 48 texts make the first group's numbers rough: 94% could be anywhere
+from 83% to 99%. The rewrites are in `attacks/llm_alternatives.json`, and
+come from an AI model, as does the reader, so its scores may be kind. The LM
+statistics are from GPT-1. Step 6 of `experiment.py` runs the same attack
+with paraphrases from T5 on HC3, and has no result yet.
 
 ## Run it
 
@@ -173,7 +189,7 @@ python experiment.py         # steps 1-4 take ~1 h on an M4; paraphrases cached 
 
 python scripts/download_ghostbuster.py   # ~550 MB, pinned commit, into data/
 python generalize.py         # ~4 min on 4 CPU cores, no GPU
-python redteam.py            # hours on a CPU: 1,300 rewrites, 9,000 texts scored
+python redteam.py            # hours on a CPU: 1,400 texts attacked
 ```
 
 ## Limitations
@@ -199,6 +215,8 @@ python redteam.py            # hours on a CPU: 1,300 rewrites, 9,000 texts score
 HC3 (Hello-SimpleAI), CC BY-SA 4.0, pinned to revision `4d0ff18`.
 Ghostbuster data (Verma et al., 2024), CC BY 3.0, pinned to commit
 `86ebd72`.
+`attacks/llm_alternatives.json` rewrites sentences from Ghostbuster and is
+under the same licence.
 Counter-fitted word vectors (Mrkšić et al., 2016), Apache 2.0. WordNet 3.0.
 Paraphraser `humarin/chatgpt_paraphraser_on_T5_base` (OpenRAIL), scoring
 model GPT-2 (MIT). All are downloaded when run, not included here.

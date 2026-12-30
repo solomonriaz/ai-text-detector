@@ -1,4 +1,5 @@
-"""How far does a stronger "humanizer" get, and does training on it help?
+"""How often can a stronger "humanizer" get past the detectors, and does
+training on it help?
 
     python scripts/download_ghostbuster.py && python scripts/download_vectors.py
     python redteam.py
@@ -7,27 +8,37 @@ The texts are Ghostbuster's stories, student essays and news, one version by a
 person and one by GPT-3.5 for each assignment. The assignments are split four
 ways, so nobody is tested on text they trained on:
 - train and validation belong to the detectors, as in generalize.py
-- the attacker trains detectors of its own on the third part. It never sees
-  the real ones, their training data or their scores.
+- the third part belongs to the attacker, to train a detector of its own
 - the test set is the fourth part
 
-Attacks:
-- paraphrase: machine paraphrases published with Ghostbuster, which exist for
-  95 of the AI texts (all in the test set). They stand in for the T5
-  paraphraser in experiment.py, the project's first humanizer. Each text has
-  20 versions, with 1 to 10 sentences or paragraphs rewritten; this is the one
-  with the most paragraphs rewritten.
-- best paraphrase: of those 20, the one the attacker's own detector finds most
-  human
-- swaps: guided word swaps (src/humanize.py) on the AI text as it was
-- best paraphrase + swaps: the stronger humanizer, both steps
+Three groups of AI texts from the test set are rewritten:
+- paraphrased: 95 texts that have machine paraphrases published with
+  Ghostbuster, 20 versions each. They stand in for the T5 paraphraser in
+  experiment.py.
+- llm: 48 of those, with attacks/llm_alternatives.json as well: up to three
+  rewrites of each sentence by a large language model, which was asked to keep
+  the facts and write plainly
+- plain: 300 texts with no paraphrases, where only words can be swapped
 
-Then the defender rewrites its own AI training texts with the same method,
-adds them to training and is tested again.
+Attacks:
+- first humanizer: the published paraphrase with the most paragraphs rewritten
+- best paraphrase: the published one the attacker's own detector finds most human
+- one rewrite: every sentence in the language model's third, most relaxed version,
+  with no detector involved
+- blind: src/humanize.py against the attacker's own detector. It never sees
+  the real ones, their training data or their scores.
+- open: src/humanize.py against the combined detector itself, which anyone can
+  run. It stops as soon as a text gets past.
+
+Then the defender trains on the attack: on swapped versions of its own AI
+training texts, and on the language model's versions of half of the 48 texts.
+It is tested on the other half, and the halves then trade places. "Open again"
+is an attacker who runs this hardened detector.
 Writes metrics_redteam.json.
 """
 
 import argparse
+import difflib
 import json
 import pathlib
 import re
@@ -37,16 +48,17 @@ from sklearn.linear_model import LogisticRegression
 
 from experiment import device
 from generalize import DATA, GPT, MAX_CHARS, TOPICS, load
-from src.detector import Combined, fit_tfidf, report, threshold_at
-from src.humanize import Synonyms, WordSwapper, most_human
+from src.detector import Combined, fit_tfidf, threshold_at
+from src.humanize import Humanizer, Synonyms, WordSwapper, most_human
 from src.perplexity import Scorer
-from src.text import clean
+from src.text import clean, sentences
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SEED = 11
 N_TEST, N_VAL, N_ATTACKER = 200, 200, 200  # assignments per topic; the rest train the detectors
-VERSIONS = [(kind, level) for kind in ("para_paraph", "sent_paraph") for level in range(10, 0, -1)]
 N_REWRITTEN = 600  # AI training texts the defender rewrites, about half of them
+N_PLAIN = 300  # test texts without a paraphrase that are also attacked
+VERSIONS = [(kind, level) for kind in ("para_paraph", "sent_paraph") for level in range(10, 0, -1)]
 
 
 def paraphrases(data: dict) -> dict:
@@ -63,6 +75,29 @@ def paraphrases(data: dict) -> dict:
         if label == "1" and key(before) in source:
             out[source[key(before)]] = (before, after)
     return out
+
+
+def by_sentence(text: str, versions: list[str]) -> list[list[str]]:
+    """For each sentence of a text, the ways its versions put that sentence."""
+    kept = sentences(text)
+    out = [[] for _ in kept]
+    for version in versions:
+        new = sentences(version)
+        for tag, i, i2, j, j2 in difflib.SequenceMatcher(None, kept, new, autojunk=False).get_opcodes():
+            if tag != "replace" or i2 - i != j2 - j:
+                continue
+            for a, b in zip(range(i, i2), range(j, j2)):
+                alike = difflib.SequenceMatcher(None, kept[a].lower().split(), new[b].lower().split()).ratio()
+                if alike > 0.25 and new[b] not in out[a]:
+                    out[a].append(new[b])
+    out[-1] = []  # the last sentence is cut off, and not at the same word
+    return out
+
+
+def whole_versions(text: str, alternatives: list[list[str]]) -> list[str]:
+    """The text with every sentence in its first, second and third rewrite."""
+    kept = sentences(text)
+    return [" ".join(some[n] if n < len(some) else s for s, some in zip(kept, alternatives)) for n in range(3)]
 
 
 def main() -> None:
@@ -84,65 +119,130 @@ def main() -> None:
         ids = [ids[j] for j in rng.permutation(len(ids))]
         ids.sort(key=lambda k: k not in published)  # these must be in the test set
         a, b = N_TEST + N_VAL, N_TEST + N_VAL + N_ATTACKER
-        for name, some in (("test", ids[:N_TEST]), ("val", ids[N_TEST:a]), ("attacker", ids[a:b]), ("train", ids[b:])):
-            parts[name] += some
+        for part, some in (("test", ids[:N_TEST]), ("val", ids[N_TEST:a]), ("attacker", ids[a:b]), ("train", ids[b:])):
+            parts[part] += some
 
-    def both(ids):
+    def texts_of(ids):
         return [human[k] for k in ids] + [ai[k] for k in ids], np.repeat([0, 1], len(ids))
 
+    def pair_groups(ids):
+        return np.tile(np.arange(len(ids)), 2)
+
+    def fit(ids, extra=(), extra_groups=()):
+        """The word model and the combined one, trained on these assignments."""
+        texts, y = texts_of(ids)
+        texts, y = texts + list(extra), np.r_[y, np.ones(len(extra), int)]
+        groups = np.r_[pair_groups(ids), np.array(extra_groups, int)]
+        return fit_tfidf(texts, y), Combined().fit(texts, lm.features(texts), y, groups)
+
+    def with_stats(combined):
+        return lambda t: combined.score(t, lm.features(t))
+
+    swapper = WordSwapper(Synonyms(), lm)
+
+    def own_attack(ids):
+        """A humanizer that knows only detectors trained on these assignments. It aims for
+        the middle of the human scores, since it cannot know where the real limit is."""
+        some = [ids[j] for j in np.random.default_rng(SEED).permutation(len(ids))]
+        trained, held = some[len(some) // 4:], some[:len(some) // 4]
+        guide, combined = fit(trained)
+        score = with_stats(combined)
+        return Humanizer(swapper, guide, score, float(np.median(score([human[k] for k in held]))))
+
     # The detectors, as in experiment.py: words, the first three LM statistics, combined.
-    texts, y = both(parts["train"])
+    texts, y = texts_of(parts["train"])
+    words, combined = fit(parts["train"])
     stats = lm.features(texts)
-    question = np.tile(np.arange(len(parts["train"])), 2)
-    words = fit_tfidf(texts, y)
     three = LogisticRegression(max_iter=1000).fit(stats[:, :3], y)
     detectors = {"words": lambda t, s: words(t),
                  "lm_statistics": lambda t, s: three.decision_function(s[:, :3]),
-                 "combined": Combined().fit(texts, stats, y, question).score}
-
-    swapper = WordSwapper(Synonyms(), lm)
-    a_texts, a_y = both(parts["attacker"])
-    guide = fit_tfidf(a_texts, a_y)
-    a_both = Combined().fit(a_texts, lm.features(a_texts), a_y, np.tile(np.arange(len(parts["attacker"])), 2))
-    # The defender copies the method with a guide of its own.
-    chosen = rng.permutation(len(parts["train"]))[:N_REWRITTEN]
-    extra = swapper.rewrite([ai[parts["train"][j]] for j in chosen], words)
-    texts2, y2 = texts + extra, np.r_[y, np.ones(len(extra), int)]
-    question2 = np.r_[question, chosen]
-    stats2 = np.r_[stats, lm.features(extra)]
-    words2 = fit_tfidf(texts2, y2)
-    detectors["words_hardened"] = lambda t, s: words2(t)
-    detectors["combined_hardened"] = Combined().fit(texts2, stats2, y2, question2).score
+                 "combined": combined.score}
 
     val = [human[k] for k in parts["val"]]
     val_stats = lm.features(val)
-    limits = {n: threshold_at(np.zeros(len(val)), f(val, val_stats), 0.01) for n, f in detectors.items()}
+
+    def limit(score):
+        return threshold_at(np.zeros(len(val)), score(val, val_stats), 0.01)
+
+    limits = {n: limit(f) for n, f in detectors.items()}
+
+    # The three groups of texts, and the ways to put each of their sentences.
+    llm = json.loads((ROOT / "attacks" / "llm_alternatives.json").read_text())
+    few = [k for k in parts["test"] if k in published]
+    paired = [k for k in few if "/".join(k) in llm]
+    plain = [k for k in parts["test"] if k not in published]
+    plain = [plain[j] for j in rng.permutation(len(plain))[:N_PLAIN]]
+    published_ways = [by_sentence(*published[k]) for k in few]
+    llm_ways = [llm["/".join(k)] + [[]] for k in paired]  # the last sentence is cut off
+    llm_versions = [whole_versions(published[k][0], ways) for k, ways in zip(paired, llm_ways)]
+
+    # Hardening: half of the training AI texts, attacked with detectors trained on the
+    # other half, and the language model's versions of the texts that are not tested on.
+    order = [parts["train"][j] for j in rng.permutation(len(parts["train"]))]
+    rewritten = own_attack(order[N_REWRITTEN:]).rewrite([ai[k] for k in order[:N_REWRITTEN]])
+    position = {k: j for j, k in enumerate(parts["train"])}
+    half = {k: j % 2 for j, k in enumerate(paired)}
+    hardened = []
+    for tested in (0, 1):
+        learned = [j for j, k in enumerate(paired) if half[k] != tested]
+        extra = rewritten + [v for j in learned for v in llm_versions[j]]
+        groups = [position[k] for k in order[:N_REWRITTEN]] + [len(position) + j for j in learned for _ in range(3)]
+        words2, combined2 = fit(parts["train"], extra, groups)
+        hardened.append((words2, combined2, limit(combined2.score)))
+
+    blind = own_attack(parts["attacker"])
+    open_ = Humanizer(swapper, words, with_stats(combined), limits["combined"])
+    before, paired_before = [published[k][0] for k in few], [published[k][0] for k in paired]
+    plain_before = [ai[k] for k in plain]
+    open_again = [None] * len(paired)
+    for tested, (words2, combined2, limit2) in enumerate(hardened):
+        some = [j for j, k in enumerate(paired) if half[k] == tested]
+        attacker = Humanizer(swapper, words2, with_stats(combined2), limit2)
+        for j, new in zip(some, attacker.rewrite([paired_before[j] for j in some], [llm_ways[j] for j in some])):
+            open_again[j] = new
+    attacks = {
+        "paraphrased": (few, before, {
+            "none": before,
+            "first_humanizer": [published[k][1][0] for k in few],
+            "best_paraphrase": most_human([published[k][1] for k in few], blind.score),
+            "blind": blind.rewrite(before, published_ways),
+            "open": open_.rewrite(before, published_ways)}),
+        "llm": (paired, paired_before, {
+            "none": paired_before,
+            "first_humanizer": [published[k][1][0] for k in paired],
+            "one_rewrite": [versions[2] for versions in llm_versions],
+            "blind": blind.rewrite(paired_before, llm_ways),
+            "open": open_.rewrite(paired_before, llm_ways),
+            "open_again": open_again}),
+        "plain": (plain, plain_before, {
+            "none": plain_before,
+            "blind": blind.rewrite(plain_before),
+            "open": open_.rewrite(plain_before)}),
+    }
 
     people = [human[k] for k in parts["test"]]
-    few = [published[k] for k in parts["test"] if k in published]
-    before, paraphrase = [b for b, _ in few], [versions[0] for _, versions in few]
-    best = most_human([versions for _, versions in few], lambda t: a_both.score(t, lm.features(t)))
-    all_ai = [ai[k] for k in parts["test"]]
-    attacks = {"none": all_ai, "swaps": swapper.rewrite(all_ai, guide),
-               "paraphrased_subset/none": before, "paraphrased_subset/paraphrase": paraphrase,
-               "paraphrased_subset/best_paraphrase": best,
-               "paraphrased_subset/best_paraphrase+swaps": swapper.rewrite(best, guide)}
     people_stats = lm.features(people)
     results = {"setup": {"lm": lm_name, "seed": SEED, **{part: len(ids) for part, ids in parts.items()},
-                         "with_published_paraphrase": len(few)}}
-    for attack, rewritten in attacks.items():
-        t_stats = np.r_[people_stats, lm.features(rewritten)]
-        t_y = np.repeat([0, 1], [len(people), len(rewritten)])
-        results[attack] = {n: report(t_y, f(people + rewritten, t_stats), limits[n]) for n, f in detectors.items()}
-
-    def kept(old, new):
-        return np.mean([len([w for w in b.split() if w in set(a.split())]) / len(b.split()) for a, b in zip(old, new)])
-    results["words_kept"] = {
-        name: round(float(kept(attacks["paraphrased_subset/none"] if "subset" in name else all_ai, texts)), 3)
-        for name, texts in attacks.items() if not name.endswith("none")}
+                         "rewritten_for_training": len(rewritten),
+                         **{f"{group}_texts": len(ids) for group, (ids, *_) in attacks.items()}},
+               "people_flagged": {
+                   **{n: round(float((f(people, people_stats) > limits[n]).mean()), 4) for n, f in detectors.items()},
+                   "hardened": round(float(np.mean([(c.score(people, people_stats) > at).mean()
+                                                    for _, c, at in hardened])), 4)}}
+    for group, (ids, old, rewrites) in attacks.items():
+        results[group] = {}
+        for attack, new in rewrites.items():
+            new_stats = lm.features(new)
+            past = {n: float((f(new, new_stats) <= limits[n]).mean()) for n, f in detectors.items()}
+            by_half = np.array([c.score(new, new_stats) <= at for _, c, at in hardened])
+            past["hardened"] = float(np.mean([by_half[half.get(k, 0), j] for j, k in enumerate(ids)]))
+            past["same_words"] = float(np.mean([difflib.SequenceMatcher(None, a.split(), b.split(), autojunk=False).ratio()
+                                                for a, b in zip(old, new)]))
+            results[group][attack] = {n: round(v, 4) for n, v in past.items()}
     (ROOT / "metrics_redteam.json").write_text(json.dumps(results, indent=2) + "\n")
     (ROOT / "cache").mkdir(exist_ok=True)
-    (ROOT / "cache" / "redteam_rewrites.json").write_text(json.dumps({"before": all_ai} | attacks, indent=1))
+    (ROOT / "cache" / "redteam_rewrites.json").write_text(json.dumps(
+        {group: rewrites for group, (_, _, rewrites) in attacks.items()}, indent=1))
     print(json.dumps(results, indent=2))
 
 

@@ -25,18 +25,20 @@ class Paraphraser:
                                   repetition_penalty=1.2)
         return self.tok.batch_decode(out, skip_special_tokens=True)
 
-    def rewrite(self, texts: list[str], batch: int = 48, sample: bool = False) -> list[str]:
-        """Paraphrase every sentence of every text, keeping their order.
-        With `sample`, each call gives a different rewrite."""
-        flat, owner = [], []
-        for i, t in enumerate(texts):
-            for s in sentences(t):
-                flat.append(s)
-                owner.append(i)
-        rewritten = []
-        for i in range(0, len(flat), batch):
-            rewritten += self._batch(flat[i:i + batch], sample)
+    def alternatives(self, texts: list[str], n: int, batch: int = 48) -> list[list[list[str]]]:
+        """For each sentence of each text, n paraphrases: the likeliest one, then random ones."""
+        flat = [(i, s) for i, t in enumerate(texts) for s in sentences(t)]
         out = [[] for _ in texts]
-        for i, s in zip(owner, rewritten):
-            out[i].append(s.strip())
-        return [" ".join(parts) for parts in out]
+        ways = [[] for _ in flat]
+        for k in range(n):
+            for at in range(0, len(flat), batch):
+                some = self._batch([s for _, s in flat[at:at + batch]], sample=k > 0)
+                for j, new in enumerate(some, at):
+                    ways[j].append(new.strip())
+        for (i, _), found in zip(flat, ways):
+            out[i].append(found)
+        return out
+
+    def rewrite(self, texts: list[str]) -> list[str]:
+        """Paraphrase every sentence of every text once, keeping their order."""
+        return [" ".join(ways[0] for ways in text) for text in self.alternatives(texts, 1)]
