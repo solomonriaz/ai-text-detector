@@ -19,7 +19,10 @@ class Lin:
     def fit(s, T, y, alpha=1e-6):
         R = s.raw(T); s.tf = [TfidfTransformer().fit(a) for a in R]; X = sp.hstack([f.transform(a) for f, a in zip(s.tf, R)]).tocsr()
         s.m = SGDClassifier(loss="log_loss", alpha=alpha, max_iter=40, tol=1e-4, average=True).fit(X, y); return s
-    def __call__(s, T): return s.m.decision_function(sp.hstack([f.transform(a) for f, a in zip(s.tf, s.raw(T))]).tocsr())
+    def __call__(s, T):
+        T = list(T); return np.concatenate([s.m.decision_function(sp.hstack([f.transform(a) for f, a in zip(s.tf, s.raw(T[i:i + 8000]))]).tocsr()) for i in range(0, len(T), 8000)])
+def free(*a):
+    import gc; gc.collect()
 def sample(tr, w, n): idx = rng.choice(len(tr), n, p=w); return [crop(tr.text.values[i]) for i in idx], tr.label.values[idx]
 E = list(ev.text)
 T, y = sample(tr, weights(tr), 120000); m0 = Lin().fit(T, y); summary(ev, m0(E), f"base {hold} {time.time()-t0:.0f}s")
@@ -35,7 +38,7 @@ if not f.exists():
         return out
     with ThreadPoolExecutor(4) as ex: rows = [x for l in ex.map(dump, ["CC-MAIN-2013-48", "CC-MAIN-2016-07", "CC-MAIN-2018-30", "CC-MAIN-2020-16", "CC-MAIN-2021-21"]) for x in l]
     web = pd.DataFrame(rows, columns=["text", "url"]); web["text"] = web.text.map(norm); web.to_parquet(f)
-web = pd.read_parquet(f); print("web pages", len(web), time.time() - t0, flush=True)
+web = pd.read_parquet(f); web['text'] = web.text.str[:6000]; print("web pages", len(web), time.time() - t0, flush=True)
 s = m1([x[:3000] for x in web.text]); h = np.sort(ev.assign(s=m1(E)).query("part=='val' and label==0").s); thr = h[int(.99 * len(h))]
 print("RATE of web pages over the 1% threshold", (s > thr).mean()); 
 o = np.argsort(-s)[:6000]; hard = web.iloc[o].copy(); hard["s"] = s[o]
