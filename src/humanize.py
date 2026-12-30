@@ -1,21 +1,25 @@
-"""The stronger "humanizer": rewrite a text several ways, keep the version that
-looks most human, then swap words a detector leans on for close synonyms,
-contractions and plainer phrases. Like src/paraphrase.py it lives inside the
-evaluation, to find out what the detectors miss and to train them on it.
+"""The stronger "humanizer": edit a text one step at a time, the most useful
+edits first, and stop as soon as it looks human. First whole sentences are
+replaced by paraphrases of them, then single words by synonyms, contractions
+and plainer phrases. Stopping early keeps the text as close to the original as
+it can be. Like src/paraphrase.py this lives inside the evaluation, to find out
+what the detectors miss and to train them on it.
 
-The attacker cannot see the detector under attack. It trains detectors of its
-own on other texts and lets those choose, which carries over because detectors
-lean on much the same signs.
+What counts as human is up to the attacker's `score`: a detector of its own, or
+the very one under attack if the attacker can run it, as anyone can with a
+public repository.
 
-Three limits protect the meaning and the flow: a synonym must share one of the
-word's main senses in WordNet and be close to it in the counter-fitted word
-vectors (Mrkšić et al., 2016), which keep opposites apart; a language model must
-find it about as natural in its place; and only some of the words may change.
+Limits protect the meaning and the flow. A paraphrase must keep every name and
+number. A synonym must share one of the word's main senses in WordNet and be
+close to it in the counter-fitted word vectors (Mrkšić et al., 2016), which
+keep opposites apart. A language model must find it about as natural in its
+place, and only one word in eight may change.
 """
 
 import pathlib
 import re
 import zipfile
+from collections import Counter
 
 import numpy as np
 import torch
@@ -23,24 +27,28 @@ from nltk.corpus import wordnet
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
 from src.perplexity import Scorer
+from src.phrases import PHRASES
 from src.text import sentences
 
 VECTORS = pathlib.Path(__file__).resolve().parent.parent / "data" / "counter-fitted-vectors.txt.zip"
 WORD = re.compile(r"[A-Za-z]+")
+TOKEN = re.compile(r"\w+(?:[.,'’-]\w+)*")
 ENDINGS = ("ing", "ed", "ly", "s")
-# Formal wording and its everyday form. The meaning is the same either way.
-PHRASES = {
-    "it is": "it's", "that is": "that's", "there is": "there's", "do not": "don't", "does not": "doesn't",
-    "did not": "didn't", "is not": "isn't", "are not": "aren't", "was not": "wasn't", "cannot": "can't",
-    "could not": "couldn't", "would not": "wouldn't", "should not": "shouldn't", "will not": "won't",
-    "have not": "haven't", "has not": "hasn't", "they are": "they're", "we are": "we're", "you are": "you're",
-    "in order to": "to", "due to the fact that": "because", "as well as": "and", "a variety of": "many",
-    "a wide range of": "many", "numerous": "many", "individuals": "people", "utilize": "use",
-    "utilizing": "using", "additionally,": "also,", "furthermore,": "also,", "moreover,": "also,",
-    "in addition,": "also,", "however,": "but", "therefore,": "so", "consequently,": "so", "thus,": "so",
-    "nevertheless,": "still,", "in conclusion,": "in the end,",
-}
 PHRASE = re.compile(r"\b(" + "|".join(sorted(map(re.escape, PHRASES), key=len, reverse=True)) + r")(?=\s)", re.I)
+
+
+def facts(sentence: str) -> set[str]:
+    """The numbers in a sentence, and the names, as far as capitals show them."""
+    words = TOKEN.findall(sentence)
+    return {w for i, w in enumerate(words) if w[0].isdigit() or (i and w[0].isupper() and w != "I")}
+
+
+def faithful(sentence: str, new: str) -> bool:
+    """Whether a paraphrase keeps the facts and about the length, and has no loops."""
+    old_words, words = TOKEN.findall(sentence), TOKEN.findall(new)
+    runs = Counter(zip(words, words[1:], words[2:]))
+    return (facts(sentence) <= set(words) and facts(new) <= set(old_words)
+            and 0.6 <= len(words) / max(len(old_words), 1) <= 1.6 and max(runs.values(), default=0) < 3)
 
 
 def ending(word: str) -> str:
@@ -99,12 +107,17 @@ class Synonyms:
         return self.cache[word]
 
 
+def wrong_article(before: str, old: str, new: str) -> bool:
+    """Whether the swap would turn "a crucial" into "a essential"."""
+    return bool(re.search(r"\b(a|an)\s+$", before, re.I)) and (new[0] in "aeiou") != (old[0].lower() in "aeiou")
+
+
 class WordSwapper:
-    def __init__(self, synonyms, lm: Scorer, max_share: float = 0.2, max_drop: float = 3.0):
-        """max_share: the most words that may change. max_drop: how much less likely
-        (in nats) a swap may make the word itself, and then its whole sentence."""
+    def __init__(self, synonyms, lm: Scorer, one_in: int = 8, max_drop: float = 3.0):
+        """one_in: at most one word in this many may change. max_drop: how much less
+        likely (in nats) a swap may make the word itself, and then its whole sentence."""
         self.synonyms, self.lm = synonyms, lm
-        self.max_share, self.max_drop = max_share, max_drop
+        self.one_in, self.max_drop = one_in, max_drop
 
     @torch.no_grad()
     def options(self, text: str) -> list[tuple[int, int, str]]:
@@ -118,21 +131,30 @@ class WordSwapper:
             token_at[a + len(text[a:b]) - len(text[a:b].lstrip())] = k  # GPT-2 tokens hold their space
         out = []
         for m in PHRASE.finditer(text):
-            new = PHRASES[m.group().lower()]
             starts_sentence = m.start() == 0 or text[:m.start()].rstrip()[-1:] in ".!?\""
-            if new in ("but", "so") and not starts_sentence:
-                continue  # "We ate, however, late" has no plain "but" form
-            out.append((m.start(), m.end(), new[0].upper() + new[1:] if m.group()[0].isupper() else new))
+            if not starts_sentence and (m.group()[0].isupper() or m.group()[-1] == ","):
+                continue  # part of a name, or "They ate, however, late"
+            for new in PHRASES[m.group().lower()]:
+                end = m.end()
+                if new and wrong_article(text[:m.start()], m.group(), new):
+                    continue
+                if not new:  # drop the phrase, and let the next word start the sentence
+                    end += 2
+                    new = text[end - 1:end]
+                if m.group()[0].isupper():
+                    new = new[:1].upper() + new[1:]
+                out.append((m.start(), end, new))
         for m in WORD.finditer(text):
             word, k = m.group(), token_at.get(m.start(), 0)
             starts_sentence = m.start() == 0 or text[:m.start()].rstrip()[-1:] in ".!?\""
             if k == 0 or not (word.islower() or (word.istitle() and starts_sentence)):
                 continue  # names, acronyms and the first token stay
-            article = re.search(r"\b(a|an)\s+$", text[:m.start()], re.I)
+            if re.match(r"['’]| \(?[A-Z]", text[m.end():]) or re.search(r"\w[A-Za-z]*[A-Z]\w* $", text[:m.start()]):
+                continue  # and so do words that may be part of a name
             before = logp[k - 1]
             for new in self.synonyms(word.lower()):
-                if article and (new[0] in "aeiou") != (word[0].lower() in "aeiou"):
-                    continue  # "a crucial" must not become "a essential"
+                if wrong_article(text[:m.start()], word, new):
+                    continue
                 new = new.title() if word.istitle() else new
                 new_ids = self.lm.tok(" " + new, add_special_tokens=False).input_ids
                 if len(new_ids) == 1 and before[new_ids[0]] >= before[ids[0, k]] - self.max_drop:
@@ -150,35 +172,97 @@ class WordSwapper:
         logp = torch.log_softmax(logits, -1).gather(2, batch[:, 1:, None])[:, :, 0]
         return (logp * real[:, 1:]).sum(1).cpu().numpy()
 
-    def rewrite(self, texts: list[str], guide) -> list[str]:
-        """Swap words where `guide`, the attacker's own detector, says it helps most."""
-        return [self._rewrite(t, guide) for t in texts]
-
-    def _rewrite(self, text: str, guide) -> str:
+    def swaps(self, text: str, guide) -> list[tuple[int, int, str]]:
+        """Swaps that may be made together, the ones `guide` says help most first."""
         spans, at = [], 0
         for s in sentences(text):
             at = text.index(s, at)
             spans.append((at, at + len(s)))
             at += len(s)
-        options = [(a, b, new, next(s for s in spans if s[0] <= a < s[1])) for a, b, new in self.options(text)]
+        options = [(a, b, new, next(i for i, s in enumerate(spans) if s[0] <= a < s[1]))
+                   for a, b, new in self.options(text)]
         if not options:
-            return text
+            return []
         before = [text[a:b] for a, b in spans]
-        after = [text[s:a] + new + text[b:e] for a, b, new, (s, e) in options]
-        where = [spans.index(o[3]) for o in options]
+        after = [text[spans[i][0]:a] + new + text[b:spans[i][1]] for a, b, new, i in options]
+        where = np.array([i for *_, i in options])
         gain = guide(before)[where] - guide(after)
-        budget = int(self.max_share * len(text.split()))
-        best = [i for i in np.argsort(-gain) if gain[i] > 0][:budget]
+        room = [max(1, len(s.split()) // self.one_in) for s in before]
+        best, tried = [], Counter()
+        for j in np.argsort(-gain):
+            if gain[j] > 0 and tried[where[j]] < 4 * room[where[j]]:
+                best.append(j)
+                tried[where[j]] += 1
         if not best:
+            return []
+        drop = self.likelihood(before)[where[best]] - self.likelihood([after[j] for j in best])
+        chosen, used = [], Counter()
+        for j, d in sorted(zip(best, drop), key=lambda jd: -gain[jd[0]] / (1 + max(jd[1], 0))):
+            a, b, new, i = options[j]
+            if d <= self.max_drop and used[i] < room[i] and not any(a < e and c < b for c, e, _ in chosen):
+                chosen.append((a, b, new))
+                used[i] += 1
+        return chosen
+
+
+def swapped(text: str, swaps: list[tuple[int, int, str]]) -> str:
+    for a, b, new in sorted(swaps, reverse=True):
+        text = text[:a] + new + text[b:]
+    return text
+
+
+class Humanizer:
+    def __init__(self, swapper: WordSwapper, guide, score, target: float):
+        """guide: a quick score for single sentences, to choose and order the edits.
+        score: the detector to get past. target: stop once a text scores no higher."""
+        self.swapper, self.guide, self.score, self.target = swapper, guide, score, target
+
+    def rewrite(self, texts: list[str], alternatives: list[list[list[str]]] | None = None) -> list[str]:
+        """alternatives: for each text, the paraphrases of each of its sentences."""
+        return [self._rewrite(t, alternatives[i] if alternatives else []) for i, t in enumerate(texts)]
+
+    def _rewrite(self, text: str, alternatives: list[list[str]]) -> str:
+        if self.passes(text):
             return text
-        natural = self.likelihood(before)[where][best] - self.likelihood([after[i] for i in best])
-        chosen = {}
-        for i, drop in zip(best, natural):
-            a, b, new, _ = options[i]
-            overlaps = any(a < d and c < b for c, (d, _) in chosen.items())
-            if drop <= self.max_drop and not overlaps:
-                chosen[a] = (b, new)
-        for a in sorted(chosen, reverse=True):
-            b, new = chosen[a]
-            text = text[:a] + new + text[b:]
-        return text
+        kept = sentences(text)
+        options = [(i, new) for i, some in enumerate(alternatives) for new in some if faithful(kept[i], new)]
+        if options:
+            gain = self.guide([kept[i] for i, _ in options]) - self.guide([new for _, new in options])
+            best = {}
+            for j in np.argsort(-gain):
+                if gain[j] > 0:
+                    best.setdefault(options[j][0], options[j][1])
+            text = self.fewest(list(best.items()), lambda some: " ".join(
+                dict(some).get(i, s) for i, s in enumerate(kept)))
+            if not self.passes(text):
+                text = self.search(kept, options, best)
+            if self.passes(text):
+                return text
+        return self.fewest(self.swapper.swaps(text, self.guide), lambda some: swapped(text, some))
+
+    def search(self, kept: list[str], options: list[tuple[int, str]], best: dict[int, str]) -> str:
+        """Go through the sentences once more and let the full detector pick each paraphrase."""
+        now = [best.get(i, s) for i, s in enumerate(kept)]
+        for i in sorted({i for i, _ in options}):
+            tried = [now[:i] + [new] + now[i + 1:] for new in [now[i], kept[i], *(new for j, new in options if j == i)]]
+            scores = self.score([" ".join(t) for t in tried])
+            now = tried[int(np.argmin(scores))]
+            if min(scores) <= self.target:
+                break
+        return " ".join(now)
+
+    def passes(self, text: str) -> bool:
+        return self.score([text])[0] <= self.target
+
+    def fewest(self, edits: list, build) -> str:
+        """The text with as few of the edits as get it past, or with all of them if none do."""
+        if not self.passes(build(edits)):
+            return build(edits)
+        short, enough = 0, len(edits)
+        while enough - short > 1:
+            middle = (short + enough) // 2
+            if self.passes(build(edits[:middle])):
+                enough = middle
+            else:
+                short = middle
+        return build(edits[:enough])
