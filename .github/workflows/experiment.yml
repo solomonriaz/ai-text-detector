@@ -1,5 +1,6 @@
-# The full HC3 experiment, started by hand from the Actions tab. It takes about
-# four hours on a standard runner, which is free for a public repository.
+# The full HC3 experiment, started by hand from the Actions tab. Steps 1 to 5 took
+# about four hours on a standard runner, which is free for a public repository.
+# Step 6 has not been run there yet.
 name: experiment
 
 on:
@@ -24,6 +25,7 @@ jobs:
           pip install $(grep -E '^torch==' requirements.txt) --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
       - run: python scripts/download.py
+      - run: python scripts/download_vectors.py  # step 6's synonyms
       - run: python -u experiment.py
       - name: Show the results on the run's page
         run: echo "::notice title=metrics.json::$(python -c 'import json; print(json.dumps(json.load(open("metrics.json"))))')"
