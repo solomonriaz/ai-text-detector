@@ -60,5 +60,29 @@
       "human_flagged_at_val_threshold": 0.012
     }
   },
+  "combined": {
+    "clean_test": {
+      "roc_auc": 0.9991,
+      "ai_caught_at_val_threshold": 0.9913,
+      "human_flagged_at_val_threshold": 0.0093
+    },
+    "paraphrased_test": {
+      "roc_auc": 0.9936,
+      "ai_caught_at_val_threshold": 0.8807,
+      "human_flagged_at_val_threshold": 0.0093
+    }
+  },
+  "combined_hardened": {
+    "clean_test": {
+      "roc_auc": 0.9992,
+      "ai_caught_at_val_threshold": 0.9867,
+      "human_flagged_at_val_threshold": 0.0107
+    },
+    "paraphrased_test": {
+      "roc_auc": 0.9977,
+      "ai_caught_at_val_threshold": 0.9653,
+      "human_flagged_at_val_threshold": 0.0107
+    }
+  },
   "paraphrase_word_jaccard_mean": 0.414
 }
