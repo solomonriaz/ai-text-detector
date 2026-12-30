@@ -230,7 +230,7 @@ def shared(text: str, known: set[int]) -> float:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     test = tests()
-    d = pd.DataFrame(pool_rows(), columns=["source", "text", "label", "kind", "model", "doc"])
+    d = pd.DataFrame(pool_rows(), columns=["source", "text", "label", "kind", "model", "doc"]).dropna(subset="text")
     d["text"] = d.text.map(plain)
     d = d[d.text.str.len() >= MIN_CHARS].drop_duplicates("text")
     known = set().union(*map(wordings, test.text))
