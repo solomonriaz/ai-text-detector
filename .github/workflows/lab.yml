@@ -1,0 +1,18 @@
+name: lab
+on:
+  push:
+    branches: [claude/newer-ais-vbfq1r]
+    paths: [lab/**, .github/workflows/lab.yml]
+permissions:
+  contents: read
+jobs:
+  survey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -q datasets huggingface_hub
+      - run: python lab/survey.py
+      - run: python lab/peek.py browndw/human-ai-parallel-corpus pangram/editlens_iclr liamdugan/raid yaful/MAGE lmarena-ai/arena-human-preference-140k lmarena-ai/arena-expert-5k gsingh1-py/train open-text-detector/heterogeneous-ai-spans wasitaigeneratedcom/ai-detector-benchmark-2026-09 qwedsacf/ivypanda-essays ccdv/arxiv-summarization euclaise/writingprompts Hello-SimpleAI/HC3
