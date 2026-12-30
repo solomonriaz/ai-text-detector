@@ -1,0 +1,36 @@
+# The full HC3 experiment, started by hand from the Actions tab. It takes about
+# four hours on a standard runner, which is free for a public repository.
+name: experiment
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hc3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install $(grep -E '^torch==' requirements.txt) --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - run: python scripts/download.py
+      - run: python -u experiment.py
+      - name: Show the results on the run's page
+        run: echo "::notice title=metrics.json::$(python -c 'import json; print(json.dumps(json.load(open("metrics.json"))))')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hc3-results
+          path: |
+            metrics.json
+            cache/
