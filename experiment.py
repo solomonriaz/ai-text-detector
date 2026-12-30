@@ -1,7 +1,8 @@
 """AI-text detection on HC3, attacked with a paraphrasing "humanizer",
 then hardened with adversarial training.
 
-    python scripts/download.py && python experiment.py
+    python scripts/download.py && python scripts/download_vectors.py
+    python experiment.py
 
 Steps:
 1. Show HC3's spacing shortcut, then remove it from both classes.
@@ -13,6 +14,9 @@ Steps:
    and measure how much detection recovers, and what it costs on human text.
 5. Combine the word model with GPT-2's statistics, with and without those
    paraphrases in training.
+6. Strengthen the attack: paraphrase each answer several ways, keep the version
+   that looks most human to a detector the attacker trained on questions of its
+   own, and swap telltale words in it for synonyms.
 
 Paraphrases are cached in cache/. Writes metrics.json.
 """
@@ -31,7 +35,8 @@ from src.text import clean
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SEED = 11
-N_TRAIN, N_VAL, N_TEST, N_ADV = 4000, 1000, 1500, 1500
+N_TRAIN, N_VAL, N_TEST, N_ADV, N_ATTACKER = 4000, 1000, 1500, 1500, 1000
+N_VERSIONS = 4  # paraphrases per answer the stronger humanizer picks from
 MIN_CHARS, MAX_CHARS = 200, 1500
 
 
@@ -155,6 +160,9 @@ def main() -> None:
     # two answers share a group, and so does each extra paraphrase.
     question = np.r_[np.arange(len(tr_h)), np.arange(len(tr_a))]
     F_adv = scorer.features(adv_para)
+    detectors = {"tfidf": (lambda t, F: tfidf(t), thr_tfidf),
+                 "gpt2_logprob": (lambda t, F: ppl_score(F), thr_ppl),
+                 "hardened_tfidf": (lambda t, F: hard(t), thr_hard)}
     for name, texts, stats, y, groups in [
             ("combined", tr, F_tr, y_tr, question),
             ("combined_hardened", tr2, np.r_[F_tr, F_adv], y_tr2,
@@ -164,6 +172,23 @@ def main() -> None:
         results[name] = {
             "clean_test": report(y_te, both.score(te, F_te), thr_both),
             "paraphrased_test": report(y_te, both.score(attacked, F_attacked), thr_both)}
+        detectors[name] = (both.score, thr_both)
+
+    # 6. The stronger humanizer: the best of several paraphrases, then word swaps.
+    from src.humanize import Synonyms, WordSwapper, most_human
+    at_h, at_a, _ = take(N_ATTACKER, pos)
+    at, y_at = [clean(t) for t in at_h + at_a], np.repeat([0, 1], N_ATTACKER)
+    guide = fit_tfidf(at, y_at)
+    own = Combined().fit(at, scorer.features(at), y_at, np.tile(np.arange(N_ATTACKER), 2))
+    more_paraphrases = [cached(f"test_ai_paraphrased_{n}", te_a_c, lambda t: para.rewrite(t, sample=True))
+                        for n in range(2, N_VERSIONS + 1)]
+    best = most_human(list(zip(te_a_para, *more_paraphrases)), lambda t: own.score(t, scorer.features(t)))
+    swapper = WordSwapper(Synonyms(), scorer)
+    for name, humanized in [("best_paraphrase_test", best),
+                            ("best_paraphrase_and_swaps_test", swapper.rewrite(best, guide))]:
+        F_humanized = np.r_[F_te[:len(te_h_c)], scorer.features(humanized)]
+        results[name] = {detector: report(y_te, score(te_h_c + humanized, F_humanized), thr)
+                         for detector, (score, thr) in detectors.items()}
 
     # How much did the paraphraser change the text? (word overlap)
     def overlap(a, b):
