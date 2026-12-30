@@ -13,5 +13,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
-      - run: pip install -q datasets huggingface_hub
-      - run: python lab/peek.py browndw/human-ai-parallel-corpus-2 Manusagents/GPT-5.5-Gemini-3.1-Pro-Grok-4-Claude-Fable-5-Mythos-5-Qwen-3.7-Max-and-more-Distillation-Dataset wasitaigeneratedcom/ai-detector-benchmark-2026-09 open-text-detector/heterogeneous-ai-spans rasbt/human-vs-ai-50k acmc/multi_domain_ai_human_text johnson/AI-writing-detector-dataset adaptive-classifier/ai-detector-data coai/ai-text-detection-training R-obi/ai-text-detection Crownelius/Creative-Writing-Gemini3Pro-2700x forreview43/ai-vs-human-rubric-companion-data ksasse/government-ai-detection dhlee3000/LMD-AI-Detection
+      - run: pip install -q datasets huggingface_hub pandas pyarrow duckdb
+      - run: python lab/stats.py
