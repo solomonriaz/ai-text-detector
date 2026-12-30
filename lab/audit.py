@@ -23,3 +23,4 @@ n = v.get_feature_names_out(); o = np.argsort(m.coef_[0]); print("people:", [n[j
 w = CountVectorizer(token_pattern=r"[^\s]+", lowercase=False, min_df=60, binary=True); c = w.fit_transform(x); n = w.get_feature_names_out()
 a = np.asarray(c[y == 1].mean(0)).ravel(); b = np.asarray(c[y == 0].mean(0)).ravel(); r = np.log((a + 1e-3) / (b + 1e-3))
 print("AI tokens:", [(n[j], round(100 * a[j], 1), round(100 * b[j], 1)) for j in np.argsort(-r)[:70]]); print("people tokens:", [(n[j], round(100 * a[j], 1), round(100 * b[j], 1)) for j in np.argsort(r)[:70]])
+# second look, after the cleaning
