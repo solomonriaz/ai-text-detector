@@ -1,0 +1,68 @@
+import numpy as np
+import pandas as pd
+
+import experiment
+import newer
+from scripts.download_newer import shared, wordings
+from src.detector import WordStream
+from src.neural import WINDOW, crop, windows
+from src.text import plain
+
+STORY = "The boat left at dawn. Nobody on the quay waved, because nobody had been told. " * 60
+
+
+def test_plain_drops_markdown_and_curly_quotes_but_keeps_the_words():
+    text = "# Title\n\n**Bold** claim, _really_.\n\n- first \u201cpoint\u201d\n- see [this](http://x.y)\n\n---\nsnake_case stays"
+    assert plain(text) == 'Bold claim, really. first "point" see this snake_case stays'
+
+
+def test_shared_wording_finds_copies_only():
+    known = wordings(STORY)
+    assert shared("Intro first. " + STORY[:400], known) > 0.8
+    assert shared("A different tale about trains that run late through the rain every single winter evening.", known) == 0
+    assert shared("too short", known) == 0
+
+
+def test_hc3_split_has_no_question_twice():
+    rows = [{"human_answers": [f"h{i:06d}" * 40], "chatgpt_answers": [f"c{i:06d}" * 40]} for i in range(8100)]
+    *parts, used = experiment.split(rows)
+    answers = [a for human, ai in parts for a in human + ai]
+    assert used == 8000 and len(set(answers)) == len(answers) == 16000
+
+
+def test_windows_cover_the_text_evenly():
+    ids = list(range(600))
+    pieces = windows(ids, WINDOW - 2)
+    assert sum(pieces, []) == ids and min(map(len, pieces)) >= 200
+    assert windows([], WINDOW) == [[]]
+    assert len(windows(list(range(10_000)), WINDOW - 2)) == 5
+
+
+def test_crops_come_from_the_text():
+    rng = np.random.default_rng(0)
+    crops = [crop(STORY, rng) for _ in range(50)]
+    assert all(c in STORY for c in crops) and len(set(crops)) > 20
+
+
+def test_draw_weights_balance_people_and_ai():
+    d = pd.DataFrame({"source": ["web"] * 90 + ["paired"] * 10 + ["chat"] * 5, "label": [0] * 100 + [1] * 5})
+    w = newer.draw_weights(d)
+    assert abs(w[:100].sum() - 0.5) < 1e-9 and abs(w[100:].sum() - 0.5) < 1e-9
+
+
+def test_table_counts_gptzero_only_where_it_has_a_verdict():
+    d = pd.DataFrame({"label": [1, 1, 0, 0], "gptzero": [True, None, False, True],
+                      **{name: [True, False, False, False] for name in newer.DETECTORS}})
+    t = newer.table(d)
+    assert t["combined"]["ai_caught"] == 0.5 and t["combined_where_gptzero"]["ai_caught"] == 1.0
+    assert t["gptzero"] == {"ai_caught": 1.0, "ai_caught_of": 1, "human_flagged": 0.5, "human_flagged_of": 2}
+
+
+def test_word_stream_learns_in_batches():
+    ai = [f"It is important to note that item {i} plays a crucial role in the wider landscape." for i in range(60)]
+    people = [f"honestly no clue why {i} works, my cousin swears by it tho and he fixes boats" for i in range(60)]
+    model = WordStream()
+    for i in range(0, 60, 20):
+        model.learn(ai[i:i + 20] + people[i:i + 20], [1] * 20 + [0] * 20)
+    s = model.score(["It is important to note the crucial role of maps.", "no clue honestly, ask my cousin"])
+    assert s[0] > 0 > s[1]

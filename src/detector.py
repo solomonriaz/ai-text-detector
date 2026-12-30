@@ -1,13 +1,15 @@
 """The detectors that learn from labelled text, and how they are scored.
 
-`fit_tfidf` is the word model. `Combined` stacks it with language-model
+`fit_tfidf` is the word model, and `WordStream` a version of it that can learn from
+millions of excerpts. `Combined` stacks it with language-model
 statistics: the two make different mistakes, so together they catch more.
 """
 
 import numpy as np
-from scipy.sparse import hstack
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
+from joblib import Parallel, delayed
+from scipy.sparse import hstack, vstack
+from sklearn.feature_extraction.text import HashingVectorizer, TfidfTransformer, TfidfVectorizer
+from sklearn.linear_model import LogisticRegression, SGDClassifier
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import make_pipeline
@@ -23,6 +25,42 @@ def fit_tfidf(texts, y):
     X = hstack([w.fit_transform(texts), c.fit_transform(texts)]).tocsr()
     m = LogisticRegression(max_iter=4000).fit(X, y)
     return lambda t: m.decision_function(hstack([w.transform(t), c.transform(t)]).tocsr())
+
+
+class WordStream:
+    """Word 1-3-grams, punctuation included, and character 3-5-grams, like `fit_tfidf`.
+    Hashing replaces its vocabulary, so it learns from a stream of excerpts of any length."""
+
+    BITS, ALPHA = 22, 4e-8
+
+    def __init__(self):
+        kw = {"n_features": 2 ** self.BITS, "alternate_sign": False, "norm": None, "dtype": np.float32}
+        self.vectorizers = [HashingVectorizer(ngram_range=(1, 3), token_pattern=r"(?u)\b\w+\b|[^\w\s]", **kw),
+                            HashingVectorizer(analyzer="char_wb", ngram_range=(3, 5), **kw)]
+        self.weights = None
+        self.model = SGDClassifier(loss="log_loss", alpha=self.ALPHA, average=True, random_state=0)
+
+    def _counts(self, texts):
+        def count(v, part):
+            x = v.transform(part)
+            x.data = 1 + np.log(x.data)
+            return x
+        parts = [p for p in np.array_split(np.arange(len(texts)), 8) if len(p)]
+        out = Parallel(n_jobs=4)(delayed(count)(v, [texts[i] for i in p]) for v in self.vectorizers for p in parts)
+        return [vstack(out[:len(parts)]), vstack(out[len(parts):])]
+
+    def learn(self, texts, y) -> None:
+        counts = self._counts(texts)
+        if self.weights is None:  # how rare each n-gram is, from the first excerpts
+            self.weights = [TfidfTransformer().fit(x) for x in counts]
+        x = hstack([w.transform(c) for w, c in zip(self.weights, counts)]).tocsr()
+        self.model.partial_fit(x, y, classes=[0, 1])
+
+    def score(self, texts) -> np.ndarray:
+        texts = list(texts)
+        return np.concatenate([
+            self.model.decision_function(hstack([w.transform(c) for w, c in zip(
+                self.weights, self._counts(texts[i:i + 5000]))]).tocsr()) for i in range(0, len(texts), 5000)])
 
 
 class Combined:

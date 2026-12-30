@@ -59,13 +59,10 @@ def cached(name: str, texts: list[str], fn) -> list[str]:
     return out
 
 
-def main() -> None:
-    random.seed(SEED)
-    np.random.seed(SEED)
-    torch.manual_seed(SEED)
-    rows = [json.loads(l) for l in (ROOT / "data" / "hc3_all.jsonl").open()]
-    rng = np.random.default_rng(SEED)
-    order = rng.permutation(len(rows))  # split by question: no question in two sets
+def split(rows: list[dict]):
+    """Train, validation, test and extra (human answers, ChatGPT answers), and the number of
+    questions used. Split by question: no question is in two sets."""
+    order = np.random.default_rng(SEED).permutation(len(rows))
 
     def take(n_each, start):
         human, ai, i = [], [], start
@@ -81,10 +78,19 @@ def main() -> None:
                     ai.append(c[0][:MAX_CHARS])
         return human, ai, i
 
-    tr_h, tr_a, pos = take(N_TRAIN, 0)
-    va_h, va_a, pos = take(N_VAL, pos)
-    te_h, te_a, pos = take(N_TEST, pos)
-    _, adv_a, pos = take(N_ADV, pos)  # extra ChatGPT answers for adversarial training
+    parts, pos = [], 0
+    for n_each in (N_TRAIN, N_VAL, N_TEST, N_ADV):  # the last: extra ChatGPT answers for adversarial training
+        human, ai, pos = take(n_each, pos)
+        parts.append((human, ai))
+    return *parts, pos
+
+
+def main() -> None:
+    random.seed(SEED)
+    np.random.seed(SEED)
+    torch.manual_seed(SEED)
+    rows = [json.loads(l) for l in (ROOT / "data" / "hc3_all.jsonl").open()]
+    (tr_h, tr_a), (va_h, va_a), (te_h, te_a), (_, adv_a), pos = split(rows)
     y_tr = np.r_[np.zeros(len(tr_h)), np.ones(len(tr_a))]
     y_va = np.r_[np.zeros(len(va_h)), np.ones(len(va_a))]
     y_te = np.r_[np.zeros(len(te_h)), np.ones(len(te_a))]

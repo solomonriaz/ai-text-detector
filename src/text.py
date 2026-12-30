@@ -25,6 +25,30 @@ def clean(text: str) -> str:
     return text.strip()
 
 
+# Marks that show how a text was typed or exported, not who wrote it.
+_TYPOGRAPHY = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-",
+                             "\u2026": "...", "\u200b": ""})
+_MARKDOWN = [
+    (re.compile(r"```.*?```", re.S), " "),                                  # code blocks
+    (re.compile(r"^\s{0,3}#{1,6}\s+.*$", re.M), " "),                       # headings
+    (re.compile(r"\*\*(.+?)\*\*", re.S), r"\1"),                           # **bold**
+    (re.compile(r"(?<!\w)[*_](\S.*?\S|\S)[*_](?!\w)"), r"\1"),             # *italics*
+    (re.compile(r"^\s*([-*+]|\d+[.)])\s+", re.M), ""),                     # list markers
+    (re.compile(r"\[([^\]]+)\]\([^)]+\)"), r"\1"),                         # [links](...)
+    (re.compile(r"^\s*([-*_]\s*){3,}$", re.M), " "),                       # rules
+    (re.compile(r"^\s*>\s?", re.M), ""),                                   # quotes
+]
+
+
+def plain(text: str) -> str:
+    """`clean`, after removing Markdown and curly quotes. AIs answer in Markdown
+    and people's texts are often plain, which would be another shortcut."""
+    text = text.translate(_TYPOGRAPHY)
+    for pattern, repl in _MARKDOWN:
+        text = pattern.sub(repl, text)
+    return clean(text)
+
+
 def sentences(text: str) -> list[str]:
     """Split on sentence-ending punctuation followed by a space."""
     parts = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])", text.strip())

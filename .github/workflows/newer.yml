@@ -1,0 +1,75 @@
+# The full run of newer.py, started by hand from the Actions tab. It takes about
+# five hours on standard Arm runners, which are free for a public repository.
+name: newer AIs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/newer-ais-vbfq1r]
+    paths: [lab/go6.txt]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  DNNL_DEFAULT_FPMATH_MODE: BF16  # lets PyTorch use the runner's half-precision maths
+  HC3_RUN: "52660425029"          # the experiment run whose cached paraphrases to reuse
+
+jobs:
+  data:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        id: texts
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}"}
+      - if: steps.texts.outputs.cache-hit != 'true'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          gh run download $HC3_RUN --name hc3-results --dir hc3 && mkdir -p cache && cp hc3/cache/*paraphrased.json cache/
+          python scripts/download.py
+          python scripts/download_ghostbuster.py
+          python scripts/download_newer.py
+
+  train:
+    needs: data
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 355
+    strategy:
+      matrix: {part: [words, neural]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
+      - run: python -u newer.py train ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: "newer-${{ matrix.part }}", path: models/newer}
+
+  test:
+    needs: train
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "newer-*", path: models/newer, merge-multiple: true}
+      - run: python -u newer.py test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: newer-results
+          path: |
+            metrics_newer.json
+            models/newer/*_scores.parquet
