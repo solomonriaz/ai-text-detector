@@ -7,7 +7,7 @@ import redteam_newer
 from scripts.download_newer import shared, wordings
 from src.detector import WordStream
 from src.neural import WINDOW, crop, windows
-from src.text import plain
+from src.text import plain, whole
 
 STORY = "The boat left at dawn. Nobody on the quay waved, because nobody had been told. " * 60
 
@@ -15,6 +15,18 @@ STORY = "The boat left at dawn. Nobody on the quay waved, because nobody had bee
 def test_plain_drops_markdown_and_curly_quotes_but_keeps_the_words():
     text = "# Title\n\n**Bold** claim, _really_.\n\n- first \u201cpoint\u201d\n- see [this](http://x.y)\n\n---\nsnake_case stays"
     assert plain(text) == 'Bold claim, really. first "point" see this snake_case stays'
+
+
+def test_plain_drops_marks_that_give_one_side_away():
+    assert plain("He said , `` Do n't go , '' and left .") == 'He said, "Don\'t go," and left.'
+    assert plain('It is " odd " [12] \u2014 see https://a.b/c now \U0001f60a !') == 'It is "odd" -- see now!'
+    assert plain("Run `pip` first.Then *** wait.") == "Run pip first. Then wait."
+
+
+def test_whole_drops_only_broken_ends():
+    assert whole("ending of one. Then a whole one. And a cut") == "Then a whole one."
+    assert whole("Title without an end") == "Title without an end"
+    assert whole('She said "yes." He left.') == 'She said "yes." He left.'
 
 
 def test_shared_wording_finds_copies_only():

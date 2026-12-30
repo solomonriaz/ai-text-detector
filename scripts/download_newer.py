@@ -42,7 +42,7 @@ import pandas as pd
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import experiment  # noqa: E402  the HC3 split
-from src.text import plain  # noqa: E402
+from src.text import clean, plain, whole  # noqa: E402
 
 OUT = ROOT / "data" / "newer"
 GIT = {
@@ -156,7 +156,7 @@ def tests() -> pd.DataFrame:
     sets = {"epoch": epoch_rows, "articles": articles_rows, "chicago": chicago_rows,
             "september": september_rows, "hc3": hc3_rows}
     d = pd.DataFrame([{"set": name, **row} for name, rows in sets.items() for row in rows()])
-    d["text"] = d.text.map(plain)
+    d["raw"], d["text"] = d.text.map(clean), d.text.map(plain)
     return d[d.text.str.len() >= 100].reset_index(drop=True)
 
 
@@ -179,7 +179,9 @@ def pool_rows():
             yield "continued", r.text, int(not human), doc.split("_")[0], "human" if human else model, doc
     for folder in sorted((repository("stories") / "stories_wc").iterdir()):
         for path in sorted(folder.glob("*.txt")):
-            yield "stories", path.read_text(), 1, "fiction", folder.name, path.stem
+            # Half of these files name themselves, tag the story and count its words.
+            text = re.sub(r"\A\S+\.txt\s|</?story>", "", path.read_text())
+            yield "stories", text, 1, "fiction", folder.name, path.stem
     for i, r in enumerate(islice(hub_stream("reddit_stories"), 0, 60_000, 6)):
         yield "reddit_stories", r["story"], 0, "fiction", "human", f"story{i}"
     for crawl in WEB_CRAWLS:
@@ -232,7 +234,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     test = tests()
     d = pd.DataFrame(pool_rows(), columns=["source", "text", "label", "kind", "model", "doc"]).dropna(subset="text")
-    d["text"] = d.text.map(plain)
+    d["text"] = d.text.map(plain).map(whole)  # many of the people's texts were cut in mid-sentence
     d = d[d.text.str.len() >= MIN_CHARS].drop_duplicates("text")
     known = set().union(*map(wordings, test.text))
     copied = np.array([shared(t, known) > 0.02 for t in d.text])

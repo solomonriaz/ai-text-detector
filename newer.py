@@ -144,7 +144,7 @@ def score_before(texts) -> np.ndarray:
 def score(part: str, folder: pathlib.Path = MODELS) -> None:
     d = held_out()
     if part == "before":
-        s = score_before(d.text)
+        s = score_before(d.raw.fillna(d.text))  # it never knew of `plain`
     elif part == "words":
         s = pickle.loads((folder / "words.pkl").read_bytes()).score(d.text)
     else:

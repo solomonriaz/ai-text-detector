@@ -9,16 +9,17 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from src.text import plain, sentences
 
-MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
+MODEL, REVISION = "Qwen/Qwen2.5-1.5B-Instruct", "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
 STYLES = ("Rewrite this sentence in plain words.",
-          "Rewrite this sentence the way a person would say it to a friend.")
-RULES = " Keep every fact, name and number. Reply with the new sentence only.\n\n"
+          "Rewrite this sentence loosely, as a person might put it in a relaxed blog post.")
+RULES = " Keep every fact, name and number, and add no greeting. Reply with the new sentence only.\n\n"
 
 
 class Rewriter:
-    def __init__(self, device: str, name: str = MODEL):
-        self.tok = AutoTokenizer.from_pretrained(name, padding_side="left")
-        self.model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.bfloat16).to(device).eval()
+    def __init__(self, device: str):
+        self.tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION, padding_side="left")
+        self.model = AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION, dtype=torch.bfloat16)
+        self.model.to(device).eval()
         self.device = device
 
     @torch.no_grad()
@@ -41,6 +42,7 @@ class Rewriter:
                 some = by_length[at:at + batch]
                 for j, new in zip(some, self._batch([flat[j][1] for j in some], style)):
                     ways[j][k] = new
+                print(f"style {k + 1}: {at + len(some)}/{len(flat)} sentences", flush=True)
         out = [[] for _ in texts]
         for (i, _), found in zip(flat, ways):
             out[i].append(found)
