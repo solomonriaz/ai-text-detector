@@ -6,9 +6,6 @@ on:
   workflow_dispatch:
     inputs:
       run: {description: "Run ID of the finished newer AIs run", required: true}
-  push:
-    branches: [claude/newer-ais-vbfq1r]
-    paths: [lab/go8.txt]
 
 permissions:
   contents: read
@@ -16,7 +13,7 @@ permissions:
 
 env:
   DNNL_DEFAULT_FPMATH_MODE: BF16
-  RUN: ${{ inputs.run || '52819075539' }}
+  RUN: ${{ inputs.run }}
 
 jobs:
   rewrite:
