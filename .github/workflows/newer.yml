@@ -1,5 +1,5 @@
 # The full run of newer.py, started by hand from the Actions tab. It takes about
-# five hours on standard Arm runners, which are free for a public repository.
+# six hours on standard Arm runners, which are free for a public repository.
 name: newer AIs
 
 on:
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 355
     strategy:
-      matrix: {part: [words, neural]}
+      matrix: &parts {part: [words, neural0, neural1, neural2]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,12 +51,14 @@ jobs:
         with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
       - run: python -u newer.py train ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
-        with: {name: "newer-${{ matrix.part }}", path: models/newer}
+        with: {name: "newer-${{ matrix.part }}", path: models}
 
-  test:
+  score:
     needs: train
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 240
+    strategy:
+      matrix: *parts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -65,11 +67,27 @@ jobs:
       - uses: actions/cache/restore@v4
         with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
       - uses: actions/download-artifact@v4
-        with: {pattern: "newer-*", path: models/newer, merge-multiple: true}
+        with: {name: "newer-${{ matrix.part }}", path: models}
+      - run: python -u newer.py score ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: "scores-${{ matrix.part }}", path: models/newer/*_scores.npy}
+
+  test:
+    needs: score
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "scores-*", path: models/newer, merge-multiple: true}
       - run: python -u newer.py test
       - uses: actions/upload-artifact@v4
         with:
           name: newer-results
           path: |
             metrics_newer.json
-            models/newer/*_scores.parquet
+            models/newer/scores.parquet

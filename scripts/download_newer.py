@@ -140,7 +140,8 @@ def september_rows():
     # Its "human/jabarian" texts are the Chicago ones again.
     for r in d[d.text_available & (d.lang == "en") & (d.group != "human/jabarian")].itertuples():
         yield {"text": r.text, "label": int(r.label != "human"), "kind": r.group.split("/")[0], "genre": r.group,
-               "model": r.generator or "human", "gptzero": r.gptzero_label == "ai" if r.gptzero_label else None}
+               "model": r.generator if pd.notna(r.generator) else "human" if r.label == "human" else "unknown",
+               "gptzero": r.gptzero_label == "ai" if pd.notna(r.gptzero_label) else None}
 
 
 def hc3_rows():
@@ -237,11 +238,15 @@ def main() -> None:
     copied = np.array([shared(t, known) > 0.02 for t in d.text])
     print(f"dropped {copied.sum()} training texts that share wording with a test")
     d = d[~copied]
-    # 92% to train on, 4% to set the threshold, 4% to check on, split by document. HC3 keeps its own split.
+    # 92% to train on, 4% to set the threshold, 4% to check on, split by document. HC3 keeps its own
+    # split, and the assignments that redteam.py attacks stay out of all three.
     fold = d.doc.map(lambda s: int(hashlib.md5(s.encode()).hexdigest(), 16) % 100)
-    d["part"] = np.select([d.source.str.startswith("hc3") | (fold < 92), fold < 96], ["train", "validation"], "check")
+    attacked = d.doc.isin(json.loads((ROOT / "attacks" / "llm_alternatives.json").read_text()))
+    d["part"] = np.select([attacked, d.source.str.startswith("hc3") | (fold < 92), fold < 96],
+                          ["attacked", "train", "validation"], "check")
     d.reset_index(drop=True).to_parquet(OUT / "train.parquet")
     test.to_parquet(OUT / "tests.parquet")
+    print(d.part.value_counts())
     print(d.groupby(["source", "label"]).agg(texts=("text", "size"), models=("model", "nunique")))
     print(test.groupby(["set", "label"]).agg(texts=("text", "size"), gptzero=("gptzero", "count")))
 

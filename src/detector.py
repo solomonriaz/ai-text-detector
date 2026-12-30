@@ -31,7 +31,7 @@ class WordStream:
     """Word 1-3-grams, punctuation included, and character 3-5-grams, like `fit_tfidf`.
     Hashing replaces its vocabulary, so it learns from a stream of excerpts of any length."""
 
-    BITS, ALPHA = 22, 4e-8
+    BITS, ALPHA = 22, 1e-8
 
     def __init__(self):
         kw = {"n_features": 2 ** self.BITS, "alternate_sign": False, "norm": None, "dtype": np.float32}

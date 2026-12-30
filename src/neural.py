@@ -12,7 +12,7 @@ import numpy as np
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-BASE = "distilroberta-base"
+BASE = "microsoft/deberta-v3-small"
 WINDOW, MAX_WINDOWS = 256, 5
 BATCH, LEARNING_RATE, WARMUP = 16, 4e-5, 0.05
 
