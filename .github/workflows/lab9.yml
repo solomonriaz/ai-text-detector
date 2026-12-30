@@ -1,0 +1,17 @@
+name: audit
+on:
+  push:
+    branches: [claude/newer-ais-vbfq1r]
+    paths: [lab/audit.py]
+permissions: {contents: read}
+jobs:
+  audit:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
+      - run: PYTHONPATH=. python -u lab/audit.py
