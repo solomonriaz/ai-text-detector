@@ -5,6 +5,7 @@ on:
     paths: [lab/go3.txt]
 permissions:
   contents: read
+  actions: read
 jobs:
   mine:
     runs-on: ubuntu-24.04-arm
@@ -17,6 +18,12 @@ jobs:
       - uses: actions/cache/restore@v4
         with: {path: pool, key: "pool-${{ hashFiles('lab/data.py') }}", fail-on-cache-miss: true}
       - run: pip install -q datasets huggingface_hub pandas pyarrow scikit-learn joblib
+      - run: |
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/18215158054/zip > z.zip && mkdir hc3cache && unzip -q z.zip -d hc3cache
+          pip install -q torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python scripts/download.py && python lab/hc3.py
+        env: {GH_TOKEN: "${{ github.token }}"}
       - run: python -u lab/mine.py ${{ matrix.hold }}
       - uses: actions/cache/save@v4
+        if: always()
         with: {path: pool, key: "mined-${{ matrix.hold }}-${{ hashFiles('lab/data.py', 'lab/mine.py') }}"}

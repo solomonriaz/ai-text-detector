@@ -44,7 +44,8 @@ print("RATE of web pages over the 1% threshold", (s > thr).mean());
 o = np.argsort(-s)[:6000]; hard = web.iloc[o].copy(); hard["s"] = s[o]
 banned = set().union(*map(shingles, t.text)); hard = hard[[len((q := shingles(x)) & banned) / max(1, len(q)) < .02 for x in hard.text]]
 hard.to_parquet("pool/hard.parquet"); print("hard pages kept", len(hard)); print(hard.head(12)[["s", "url"]].to_string()); print([x[:200] for x in hard.text[:4]])
-rest = web.iloc[np.argsort(-s)[6000:]].sample(40000, random_state=1)
+rest = web.iloc[np.argsort(-s)[6000:]].sample(30000, random_state=1).copy(); rest.to_parquet('pool/rest.parquet'); del web, m0; import gc; gc.collect(); T, y = T[:130000], y[:130000]
+m = Lin().fit(T, y); summary(ev, m(E), f'before hard pages {hold}'); q = m(E); h = np.sort(ev.assign(s=q).query("part=='val' and label==0").s); hard['s'] = m([x[:3000] for x in hard.text]); thr = h[int(.99 * len(h))]
 keep = np.arange(len(hard)) % 5 != 0  # one in five hard pages is held back to check on
 for share in (.1, .25):
     k = int(120000 * share); Th = [crop(x) for x in hard.text[keep].sample(k, replace=True, random_state=2)]; Tr = [crop(x) for x in rest.text.sample(k // 2, random_state=3)]
