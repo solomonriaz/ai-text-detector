@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 355
     strategy:
-      matrix: &parts {part: [words, neural0, neural1, neural2]}
+      matrix: &parts {part: [words, electra, roberta, deberta]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -72,8 +72,27 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: "scores-${{ matrix.part }}", path: models/newer/*_scores.npy}
 
+  before:  # the detector of experiment.py, on the same texts
+    needs: data
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
+      - run: |
+          gh run download $HC3_RUN --name hc3-results --dir hc3 && mkdir -p cache models/newer && cp hc3/cache/*paraphrased.json cache/
+          python scripts/download.py
+          python -u newer.py score before
+      - uses: actions/upload-artifact@v4
+        with: {name: scores-before, path: models/newer/*_scores.npy}
+
   test:
-    needs: score
+    needs: [score, before]
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4

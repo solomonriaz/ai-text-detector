@@ -12,9 +12,8 @@ import numpy as np
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-BASE = "microsoft/deberta-v3-small"
 WINDOW, MAX_WINDOWS = 256, 5
-BATCH, LEARNING_RATE, WARMUP = 16, 4e-5, 0.05
+BATCH, WARMUP = 16, 0.05
 
 
 def crop(text: str, rng: np.random.Generator, longest: int = 6 * WINDOW) -> str:
@@ -41,7 +40,7 @@ def windows(ids: list[int], size: int, most: int = MAX_WINDOWS) -> list[list[int
 
 
 class Neural:
-    def __init__(self, device: str, name: str = BASE):
+    def __init__(self, device: str, name: str):
         self.tok = AutoTokenizer.from_pretrained(name)
         self.model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=1, dtype=torch.float32)
         self.model.to(device)
@@ -57,13 +56,13 @@ class Neural:
         with torch.autocast(self.device, torch.bfloat16, enabled=self.half):
             return self.model(**{k: v.to(self.device) for k, v in batch.items()}).logits.float()[:, 0]
 
-    def fit(self, texts, y, order, rng: np.random.Generator):
+    def fit(self, texts, y, order, learning_rate: float, rng: np.random.Generator):
         """One pass over `order`, the indices of the texts to learn from. A text that
         comes up again is cropped differently."""
         decay = [p for p in self.model.parameters() if p.ndim > 1]
         rest = [p for p in self.model.parameters() if p.ndim <= 1]
         opt = torch.optim.AdamW([{"params": decay, "weight_decay": 0.01}, {"params": rest, "weight_decay": 0.0}],
-                                lr=LEARNING_RATE)
+                                lr=learning_rate)
         steps, step, start, recent = len(order) // BATCH, 0, time.time(), []
         self.model.train()
         for at in range(0, steps * BATCH, 8 * BATCH):
@@ -73,7 +72,7 @@ class Neural:
                 part = chunk[b * BATCH:(b + 1) * BATCH]
                 done = step / steps
                 for group in opt.param_groups:
-                    group["lr"] = LEARNING_RATE * min(done / WARMUP, (1 - done) / (1 - WARMUP), 1.0)
+                    group["lr"] = learning_rate * min(done / WARMUP, (1 - done) / (1 - WARMUP), 1.0)
                 batch = self.tok([t for t, _ in part], truncation=True, max_length=WINDOW, padding=True, return_tensors="pt")
                 target = torch.tensor([0.01 + 0.98 * float(label) for _, label in part], device=self.device)
                 loss = torch.nn.functional.binary_cross_entropy_with_logits(self._logits(batch), target)

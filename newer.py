@@ -3,17 +3,20 @@
     python scripts/download.py && python scripts/download_ghostbuster.py
     python experiment.py                    # for the paraphrases it caches
     python scripts/download_newer.py
-    for part in words neural0 neural1 neural2; do
+    for part in words electra roberta deberta; do
         python newer.py train $part && python newer.py score $part
     done
+    python newer.py score before
     python newer.py test
 
 HC3 and Ghostbuster hold early ChatGPT, GPT-3.5 and an early Claude. This trains on
 about 100 AI models and many kinds of human writing instead (scripts/download_newer.py
 says where they come from), and joins two kinds of detector:
 - words:  the word model of src/detector.py, on four million excerpts
-- neural: a small pretrained language model (src/neural.py), fine-tuned three times
-          on different excerpts. Their scores are averaged
+- neural: three small pretrained language models (src/neural.py), fine-tuned on
+          different excerpts. Their scores are averaged
+
+"before" is the detector of experiment.py's step 5, trained on HC3 and its paraphrases.
 
 A small logistic layer joins the two. It and the threshold, which flags 1% of
 people's texts, are set on texts held out of training, never on the tests.
@@ -40,13 +43,17 @@ from src.detector import WordStream, threshold_at
 ROOT = pathlib.Path(__file__).resolve().parent
 DATA, MODELS = ROOT / "data" / "newer", ROOT / "models" / "newer"
 FALSE_POSITIVES = 0.01
-PARTS = ("words", "neural0", "neural1", "neural2")
-DETECTORS = ("words", "neural", "combined")
+# The three neural models: which one, how fast it learns, and how many excerpts fit
+# in five hours on four processor cores.
+NEURAL = {"electra": ("google/electra-base-discriminator", 2e-5, 50_000),
+          "roberta": ("FacebookAI/roberta-base", 2e-5, 50_000),
+          "deberta": ("microsoft/deberta-v3-small", 4e-5, 80_000)}
+PARTS = ("words", *NEURAL)
+DETECTORS = ("before", "words", "neural", "combined")
 # How often each source is drawn in training: people first, then AI, half of the excerpts each.
 MIX = ({"paired": .24, "continued": .16, "web": .28, "news": .08, "reddit_stories": .10, "ghostbuster": .14, "hc3": .06},
        {"paired": .24, "continued": .24, "chat": .20, "stories": .16, "ghostbuster": .16, "hc3": .04, "hc3_para": .06})
 WORD_EXCERPTS, WORD_BATCH = 4_000_000, 20_000
-NEURAL_EXCERPTS = 70_000  # for each of the three
 
 
 def draw_weights(d: pd.DataFrame) -> np.ndarray:
@@ -89,7 +96,8 @@ def train(part: str) -> None:
         from experiment import device
         from src.neural import Neural
         torch.manual_seed(PARTS.index(part))
-        Neural(device()).fit(texts, y, rng.choice(len(d), NEURAL_EXCERPTS, p=p), rng).save(MODELS / part)
+        base, learning_rate, excerpts = NEURAL[part]
+        Neural(device(), base).fit(texts, y, rng.choice(len(d), excerpts, p=p), learning_rate, rng).save(MODELS / part)
 
 
 def held_out() -> pd.DataFrame:
@@ -102,9 +110,32 @@ def held_out() -> pd.DataFrame:
     return pd.concat([*some, tests], ignore_index=True)
 
 
+def score_before(texts) -> np.ndarray:
+    """How far each text is over the limit of the detector that experiment.py ends step 5 with."""
+    import experiment as e
+    from src.detector import Combined
+    from src.perplexity import Scorer
+    from src.text import clean
+    train, (people, ai), *_ = e.split([json.loads(line) for line in (ROOT / "data" / "hc3_all.jsonl").open()])
+    learned = [clean(t) for t in train[0] + train[1]]
+    learned += json.loads((ROOT / "cache" / "train_ai_paraphrased.json").read_text())
+    y = np.r_[np.zeros(len(train[0])), np.ones(len(learned) - len(train[0]))]
+    # Each question's two answers go in the same fold, and a paraphrase has a question to itself.
+    pairs = np.arange(max(map(len, train)))
+    groups = np.r_[pairs[:len(train[0])], pairs[:len(train[1])], len(pairs) + np.arange(len(learned) - 2 * len(pairs))]
+    lm = Scorer(e.device())
+    model = Combined().fit(learned, lm.features(learned), y, groups)
+    val = [clean(t) for t in people]
+    limit = threshold_at(np.zeros(len(val)), model.score(val, lm.features(val)), FALSE_POSITIVES)
+    cut = [t[:e.MAX_CHARS] for t in texts]  # as long as the answers it learned from
+    return model.score(cut, lm.features(cut)) - limit
+
+
 def score(part: str) -> None:
     d = held_out()
-    if part == "words":
+    if part == "before":
+        s = score_before(d.text)
+    elif part == "words":
         s = pickle.loads((MODELS / "words.pkl").read_bytes()).score(d.text)
     else:
         from experiment import device
@@ -149,21 +180,22 @@ def compare(d: pd.DataFrame) -> dict:
 
 def test() -> None:
     d = held_out()
-    found = {part: np.load(MODELS / f"{part}_scores.npy") for part in PARTS}
+    found = {part: np.load(MODELS / f"{part}_scores.npy") for part in ("before", *PARTS)}
+    d["before_score"] = found["before"]
     d["words_score"] = found["words"]
-    d["neural_score"] = np.mean([found[part] for part in PARTS[1:]], axis=0)
+    d["neural_score"] = np.mean([found[part] for part in NEURAL], axis=0)
     columns = ["words_score", "neural_score"]
     val = d.part == "validation"
     layer = make_pipeline(StandardScaler(), LogisticRegression()).fit(d.loc[val, columns].to_numpy(), d.label[val])
     d["combined_score"] = layer.decision_function(d[columns].to_numpy())
     for name in DETECTORS:
         s = d[f"{name}_score"]
-        d[name] = s > threshold_at(d.label[val].to_numpy(), s[val].to_numpy(), FALSE_POSITIVES)
+        d[name] = s > (0 if name == "before" else threshold_at(d.label[val].to_numpy(), s[val].to_numpy(), FALSE_POSITIVES))
 
     pool = pd.read_parquet(DATA / "train.parquet", columns=["part", "label", "model"])
     pool = pool[pool.part == "train"]
     results = {"setup": {"training_texts": len(pool), "ai_models": int(pool[pool.label == 1].model.nunique()),
-                         "word_excerpts": WORD_EXCERPTS, "neural_excerpts": NEURAL_EXCERPTS * (len(PARTS) - 1),
+                         "word_excerpts": WORD_EXCERPTS, "neural_excerpts": {base: n for base, _, n in NEURAL.values()},
                          "layer": dict(zip(columns, layer[-1].coef_[0].round(3).tolist())),
                          "false_positives_aimed_at": FALSE_POSITIVES},
                "familiar": {str(k): table(g) for k, g in d[d.part == "check"].drop(columns="gptzero").groupby("source")},
@@ -177,7 +209,7 @@ if __name__ == "__main__":
     match sys.argv[1:]:
         case ["train", part] if part in PARTS:
             train(part)
-        case ["score", part] if part in PARTS:
+        case ["score", part] if part in ("before", *PARTS):
             score(part)
         case ["test"]:
             test()
