@@ -9,19 +9,12 @@ jobs:
   words:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 120
-    strategy: {fail-fast: false, matrix: {a: ["60000 500 3000", "120000 500 3000", "120000 300 1500", "200000 300 1200"]}}
+    strategy: {fail-fast: false, matrix: {a: ["960000 3 21 1e-6", "960000 3 21 2e-7", "960000 4 22 1e-6", "960000 3 22 4e-8"]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
       - uses: actions/cache/restore@v4
         with: {path: pool, key: "pool-${{ hashFiles('lab/data.py') }}", fail-on-cache-miss: true}
-      - run: pip install -q pandas pyarrow scikit-learn==1.10.0 huggingface_hub
+      - run: pip install -q pandas pyarrow scikit-learn==1.10.0 huggingface_hub joblib
       - run: python -u lab/words.py ood ${{ matrix.a }}
-      - if: strategy.job-index == 0
-        run: |
-          python - <<'P'
-          from huggingface_hub import HfApi
-          for r in ["rasbt/human-vs-ai-50k","browndw/human-ai-parallel-corpus-2","euclaise/writingprompts","HuggingFaceFW/fineweb","vblagoje/cc_news","lmarena-ai/arena-human-preference-140k","wasitaigeneratedcom/ai-detector-benchmark-2026-09"]:
-              i = HfApi().dataset_info(r); print("SHA", r, i.sha, [t for t in i.tags if "license" in t])
-          P
