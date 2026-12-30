@@ -24,5 +24,6 @@ jobs:
             pip install $(grep -E '^(torch|torchvision)(==|$)' requirements.txt) --index-url https://download.pytorch.org/whl/cpu
           fi
           pip install -r requirements.txt pytest
+          python -m nltk.downloader wordnet  # for the synonym test
       - name: Run tests
         run: pytest -q

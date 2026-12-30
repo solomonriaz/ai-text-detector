@@ -1,0 +1,179 @@
+{
+  "setup": {
+    "lm": "openai-community/openai-gpt",
+    "seed": 11,
+    "test": 600,
+    "val": 600,
+    "attacker": 600,
+    "train": 1192,
+    "with_published_paraphrase": 95
+  },
+  "none": {
+    "words": {
+      "roc_auc": 0.9962,
+      "ai_caught_at_val_threshold": 0.93,
+      "human_flagged_at_val_threshold": 0.0067
+    },
+    "lm_statistics": {
+      "roc_auc": 0.8318,
+      "ai_caught_at_val_threshold": 0.1767,
+      "human_flagged_at_val_threshold": 0.025
+    },
+    "combined": {
+      "roc_auc": 0.999,
+      "ai_caught_at_val_threshold": 0.9783,
+      "human_flagged_at_val_threshold": 0.0133
+    },
+    "words_hardened": {
+      "roc_auc": 0.9964,
+      "ai_caught_at_val_threshold": 0.935,
+      "human_flagged_at_val_threshold": 0.0083
+    },
+    "combined_hardened": {
+      "roc_auc": 0.999,
+      "ai_caught_at_val_threshold": 0.985,
+      "human_flagged_at_val_threshold": 0.02
+    }
+  },
+  "swaps": {
+    "words": {
+      "roc_auc": 0.9922,
+      "ai_caught_at_val_threshold": 0.8717,
+      "human_flagged_at_val_threshold": 0.0067
+    },
+    "lm_statistics": {
+      "roc_auc": 0.8063,
+      "ai_caught_at_val_threshold": 0.1533,
+      "human_flagged_at_val_threshold": 0.025
+    },
+    "combined": {
+      "roc_auc": 0.9964,
+      "ai_caught_at_val_threshold": 0.9417,
+      "human_flagged_at_val_threshold": 0.0133
+    },
+    "words_hardened": {
+      "roc_auc": 0.9948,
+      "ai_caught_at_val_threshold": 0.915,
+      "human_flagged_at_val_threshold": 0.0083
+    },
+    "combined_hardened": {
+      "roc_auc": 0.9981,
+      "ai_caught_at_val_threshold": 0.97,
+      "human_flagged_at_val_threshold": 0.02
+    }
+  },
+  "paraphrased_subset/none": {
+    "words": {
+      "roc_auc": 0.9897,
+      "ai_caught_at_val_threshold": 0.8211,
+      "human_flagged_at_val_threshold": 0.0067
+    },
+    "lm_statistics": {
+      "roc_auc": 0.8624,
+      "ai_caught_at_val_threshold": 0.2421,
+      "human_flagged_at_val_threshold": 0.025
+    },
+    "combined": {
+      "roc_auc": 0.9971,
+      "ai_caught_at_val_threshold": 0.9368,
+      "human_flagged_at_val_threshold": 0.0133
+    },
+    "words_hardened": {
+      "roc_auc": 0.9906,
+      "ai_caught_at_val_threshold": 0.8421,
+      "human_flagged_at_val_threshold": 0.0083
+    },
+    "combined_hardened": {
+      "roc_auc": 0.9974,
+      "ai_caught_at_val_threshold": 0.9474,
+      "human_flagged_at_val_threshold": 0.02
+    }
+  },
+  "paraphrased_subset/paraphrase": {
+    "words": {
+      "roc_auc": 0.9831,
+      "ai_caught_at_val_threshold": 0.6947,
+      "human_flagged_at_val_threshold": 0.0067
+    },
+    "lm_statistics": {
+      "roc_auc": 0.8262,
+      "ai_caught_at_val_threshold": 0.1684,
+      "human_flagged_at_val_threshold": 0.025
+    },
+    "combined": {
+      "roc_auc": 0.9938,
+      "ai_caught_at_val_threshold": 0.8737,
+      "human_flagged_at_val_threshold": 0.0133
+    },
+    "words_hardened": {
+      "roc_auc": 0.9866,
+      "ai_caught_at_val_threshold": 0.7368,
+      "human_flagged_at_val_threshold": 0.0083
+    },
+    "combined_hardened": {
+      "roc_auc": 0.9957,
+      "ai_caught_at_val_threshold": 0.9263,
+      "human_flagged_at_val_threshold": 0.02
+    }
+  },
+  "paraphrased_subset/best_paraphrase": {
+    "words": {
+      "roc_auc": 0.9748,
+      "ai_caught_at_val_threshold": 0.6211,
+      "human_flagged_at_val_threshold": 0.0067
+    },
+    "lm_statistics": {
+      "roc_auc": 0.7959,
+      "ai_caught_at_val_threshold": 0.1368,
+      "human_flagged_at_val_threshold": 0.025
+    },
+    "combined": {
+      "roc_auc": 0.9887,
+      "ai_caught_at_val_threshold": 0.7895,
+      "human_flagged_at_val_threshold": 0.0133
+    },
+    "words_hardened": {
+      "roc_auc": 0.9788,
+      "ai_caught_at_val_threshold": 0.6737,
+      "human_flagged_at_val_threshold": 0.0083
+    },
+    "combined_hardened": {
+      "roc_auc": 0.9913,
+      "ai_caught_at_val_threshold": 0.8421,
+      "human_flagged_at_val_threshold": 0.02
+    }
+  },
+  "paraphrased_subset/best_paraphrase+swaps": {
+    "words": {
+      "roc_auc": 0.9572,
+      "ai_caught_at_val_threshold": 0.5053,
+      "human_flagged_at_val_threshold": 0.0067
+    },
+    "lm_statistics": {
+      "roc_auc": 0.766,
+      "ai_caught_at_val_threshold": 0.1053,
+      "human_flagged_at_val_threshold": 0.025
+    },
+    "combined": {
+      "roc_auc": 0.975,
+      "ai_caught_at_val_threshold": 0.6632,
+      "human_flagged_at_val_threshold": 0.0133
+    },
+    "words_hardened": {
+      "roc_auc": 0.9711,
+      "ai_caught_at_val_threshold": 0.6,
+      "human_flagged_at_val_threshold": 0.0083
+    },
+    "combined_hardened": {
+      "roc_auc": 0.9856,
+      "ai_caught_at_val_threshold": 0.7684,
+      "human_flagged_at_val_threshold": 0.02
+    }
+  },
+  "words_kept": {
+    "swaps": 0.937,
+    "paraphrased_subset/paraphrase": 0.79,
+    "paraphrased_subset/best_paraphrase": 0.812,
+    "paraphrased_subset/best_paraphrase+swaps": 0.774
+  }
+}

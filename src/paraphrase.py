@@ -18,15 +18,16 @@ class Paraphraser:
         self.device = device
 
     @torch.no_grad()
-    def _batch(self, sents: list[str]) -> list[str]:
+    def _batch(self, sents: list[str], sample: bool) -> list[str]:
         enc = self.tok(["paraphrase: " + s for s in sents], return_tensors="pt", padding=True,
                        truncation=True, max_length=128).to(self.device)
-        out = self.model.generate(**enc, max_length=128, num_beams=1, do_sample=False,
+        out = self.model.generate(**enc, max_length=128, num_beams=1, do_sample=sample,
                                   repetition_penalty=1.2)
         return self.tok.batch_decode(out, skip_special_tokens=True)
 
-    def rewrite(self, texts: list[str], batch: int = 48) -> list[str]:
-        """Paraphrase every sentence of every text, keeping their order."""
+    def rewrite(self, texts: list[str], batch: int = 48, sample: bool = False) -> list[str]:
+        """Paraphrase every sentence of every text, keeping their order.
+        With `sample`, each call gives a different rewrite."""
         flat, owner = [], []
         for i, t in enumerate(texts):
             for s in sentences(t):
@@ -34,7 +35,7 @@ class Paraphraser:
                 owner.append(i)
         rewritten = []
         for i in range(0, len(flat), batch):
-            rewritten += self._batch(flat[i:i + batch])
+            rewritten += self._batch(flat[i:i + batch], sample)
         out = [[] for _ in texts]
         for i, s in zip(owner, rewritten):
             out[i].append(s.strip())
