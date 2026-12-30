@@ -2,7 +2,7 @@ name: lab
 on:
   push:
     branches: [claude/newer-ais-vbfq1r]
-    paths: [lab/**, .github/workflows/lab.yml]
+    paths: [lab/go.txt]
 permissions:
   contents: read
 jobs:
