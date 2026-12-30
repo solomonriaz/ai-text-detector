@@ -93,7 +93,7 @@ def hub_stream(name: str, config: str | None = None):
 def hc3_answers():
     """experiment.py's own split: training answers, test answers, and the paraphrases it cached."""
     rows = [json.loads(line) for line in (ROOT / "data" / "hc3_all.jsonl").open()]
-    train, _, test, _ = experiment.split(rows)
+    train, _, test, *_ = experiment.split(rows)
     cache = {name: json.loads((ROOT / "cache" / f"{name}.json").read_text())
              for name in ("train_ai_paraphrased", "test_ai_paraphrased")}
     return train, test, cache
