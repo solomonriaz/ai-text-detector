@@ -1,0 +1,19 @@
+name: show
+on:
+  push:
+    branches: [claude/newer-ais-vbfq1r]
+    paths: [lab/show.txt]
+permissions: {contents: read, actions: read}
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          while read -r run name pattern; do
+            gh run download "$run" --name "$name" --dir "got/$name"
+            find got/$name -type f | grep -E "$pattern" | while read -r f; do
+              echo "BEGIN $f"; gzip -9c "$f" | base64 -w 4000; echo "END $f"
+            done
+          done < lab/show.txt
