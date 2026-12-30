@@ -7,19 +7,20 @@ permissions:
   contents: read
 jobs:
   lab:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
+    env: {DNNL_DEFAULT_FPMATH_MODE: BF16}
     timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
         run:
-          - "train.py --model distilroberta-base --minutes 100"
-          - "train.py --model FacebookAI/roberta-base --minutes 100"
-          - "train.py --model microsoft/deberta-v3-small --minutes 100"
-          - "train.py --model microsoft/deberta-v3-xsmall --minutes 100 --lr 8e-5"
-          - "train.py --model google/electra-base-discriminator --minutes 100"
-          - "train.py --model answerdotai/ModernBERT-base --minutes 100"
-          - "train.py --model nreimers/MiniLM-L6-H384-uncased --minutes 100 --lr 8e-5"
+          - "train.py --amp 1 --minutes 110 --model distilroberta-base --lr 4e-5"
+          - "train.py --amp 1 --minutes 110 --model microsoft/deberta-v3-small --lr 4e-5"
+          - "train.py --amp 1 --minutes 110 --model FacebookAI/roberta-base --lr 2e-5"
+          - "train.py --amp 1 --minutes 110 --model google/electra-base-discriminator --lr 2e-5"
+          - "train.py --amp 1 --minutes 110 --model microsoft/deberta-v3-xsmall --lr 8e-5"
+          - "train.py --amp 1 --minutes 110 --model distilroberta-base --lr 4e-5 --len 128 --bs 32"
+          - "train.py --amp 1 --minutes 110 --model microsoft/deberta-v3-small --lr 4e-5 --len 128 --bs 32"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

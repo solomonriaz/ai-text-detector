@@ -15,7 +15,7 @@ def crop(x):
     if rng.random() < .05: x = x.lower()
     return x
 def batch(ts): return tok(ts, truncation=True, max_length=a.len, padding=True, return_tensors="pt")
-def score(T, most=5):
+def score(T, most=max(5, 1280 // a.len)):
     chunks, owner = [], []
     for i, x in enumerate(T):
         ids = tok(x, add_special_tokens=False).input_ids; n = a.len - 2; k = min(most, max(1, round(len(ids) / n)))
