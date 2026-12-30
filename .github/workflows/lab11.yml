@@ -1,0 +1,37 @@
+# The full run of newer.py, started by hand from the Actions tab. It takes about
+# six hours on standard Arm runners, which are free for a public repository.
+name: before
+
+on:
+  push:
+    branches: [claude/newer-ais-vbfq1r]
+    paths: [lab/before.py]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  DNNL_DEFAULT_FPMATH_MODE: BF16  # lets PyTorch use the runner's half-precision maths
+  HC3_RUN: "52660425029"          # the experiment run whose cached paraphrases to reuse
+
+jobs:
+  before:  # the detector of experiment.py, on the same texts
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    strategy: {fail-fast: false, matrix: {n: [0, 1, 2]}}
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
+      - run: |
+          gh run download $HC3_RUN --name hc3-results --dir hc3 && mkdir -p cache models/newer && cp hc3/cache/*paraphrased.json cache/
+          python scripts/download.py
+          PYTHONPATH=. python -u lab/before.py ${{ matrix.n }}
+      - uses: actions/upload-artifact@v4
+        with: {name: "before-${{ matrix.n }}", path: "before*.npy"}
+
