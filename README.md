@@ -4,8 +4,9 @@
 
 Detecting ChatGPT-written answers, attacking the detectors with a
 paraphrasing "humanizer", then hardening one with adversarial training.
-Every result is a measured before-and-after on held-out questions from
-HC3.
+Then combining both detectors, and testing them on an AI, topics and
+writers they never saw. Every result is measured on held-out questions
+from HC3 or held-out assignments from Ghostbuster.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/results-dark.svg">
@@ -58,6 +59,10 @@ positives on validation.
 | TF-IDF + more original data (control) | paraphrased | 0.980 | 70.1% | 1.2% |
 | **TF-IDF, adversarially trained** | original | 0.993 | 93.5% | 2.0% |
 | **TF-IDF, adversarially trained** | **paraphrased** | **0.994** | **93.5%** | 2.0% |
+| Combined | original | 0.999 | **99.1%** | 0.9% |
+| Combined | paraphrased | 0.994 | 88.1% | 0.9% |
+| **Combined, adversarially trained** | original | 0.999 | 98.7% | 1.1% |
+| **Combined, adversarially trained** | **paraphrased** | **0.998** | **96.5%** | 1.1% |
 
 - **Paraphrasing defeats the zero-shot detector.** It drops from catching
   95.9% to 43.7%. Rewriting moves the text away from what GPT-2 expects,
@@ -71,8 +76,54 @@ positives on validation.
   adds the same 1,500 answers *without* paraphrasing and only reaches
   70.1%.
 - **The price is false positives.** At the same validation-set threshold,
-  the hardened detector flags 2.0% of human answers instead of 1.1%.
+  the hardened TF-IDF detector flags 2.0% of human answers instead of 1.1%.
   For a tool that accuses people, that cost matters.
+- **Combining the detectors removes most of that price.** One small logistic
+  layer over the TF-IDF score and GPT-2's statistics, trained on the same
+  paraphrases, catches more of both kinds and flags 1.1% of human answers.
+  Without paraphrases in training it is the best on original answers (99.1%)
+  but catches only 88.1% of paraphrased ones.
+
+## Two detectors together, on text they never saw
+
+HC3 has one AI and one kind of text. `python generalize.py` uses the
+Ghostbuster data (Verma et al., 2024): stories, student essays and news,
+each written by a person, by GPT-3.5 and by Claude for the same
+assignments. Training sees people and GPT-3.5 only.
+
+`Combined` in `src/detector.py` feeds the TF-IDF score and the
+language-model statistics into one small logistic layer, fitted on
+out-of-fold TF-IDF scores. From `metrics_generalize.json`, the mean of
+three random splits, with each threshold set for 1% false positives on
+validation:
+
+| Test | Detector | ROC-AUC | AI caught | Humans flagged |
+|---|---|---:|---:|---:|
+| GPT-3.5, familiar topics | TF-IDF | 0.996 | 95.1% | 0.5% |
+| | LM statistics | 0.911 | 41.6% | 1.1% |
+| | **Combined** | **0.999** | **99.2%** | 0.8% |
+| Claude, never seen | TF-IDF | 0.918 | 23.1% | 0.5% |
+| | LM statistics | 0.886 | 37.2% | 1.1% |
+| | **Combined** | **0.974** | **65.5%** | 0.8% |
+
+- **The two make different mistakes.** On familiar text the combined
+  detector misses 0.8% of AI answers, where TF-IDF misses 4.9%.
+- **A new AI is still hard.** It catches about two in three Claude texts.
+  TF-IDF alone catches about one in four, and the LM statistics about one
+  in three.
+- **A new kind of writing can break the threshold.** Trained on stories and
+  news only, the combined detector flags **83%** of real student essays
+  (TF-IDF 87%). It still ranks AI above human text there (ROC-AUC 0.992),
+  so the threshold is what fails. Include human writing of the kind you
+  will test, or do not use it there.
+- **Second-language writers:** it flags 2.2% of 91 TOEFL essays, against
+  17.6% for the LM statistics alone and none for TF-IDF.
+
+The LM statistics here are the mean and spread of the token
+log-probabilities published with the data (OpenAI's `ada`). On HC3,
+`experiment.py` computes them with GPT-2 and adds two more: entropy, and
+the curvature score from Fast-DetectGPT (Bao et al., 2024). Its results are
+in the table above.
 
 ## Run it
 
@@ -82,6 +133,9 @@ pip install -r requirements.txt
 python scripts/download.py   # HC3, pinned revision, into data/
 pytest -q
 python experiment.py         # ~1 h on an M4; paraphrases cached in cache/
+
+python scripts/download_ghostbuster.py   # ~550 MB, pinned commit, into data/
+python generalize.py         # ~4 min on 4 CPU cores, no GPU
 ```
 
 ## Limitations
@@ -91,19 +145,22 @@ python experiment.py         # ~1 h on an M4; paraphrases cached in cache/
   (another model, human editing, mixed rewrites) would very likely get
   through more often. This shows that adversarial training works against
   a known attack, not that it works against every attack.
-- **2022-era ChatGPT only.** HC3 answers come from early ChatGPT. Newer
-  models, other vendors and prompts asking for a style are not covered.
-- **English Q&A answers of 200–1,500 characters.** Short texts are much
-  harder to classify.
+- **2022 and 2023 models only.** HC3 answers come from early ChatGPT, and
+  Ghostbuster's from GPT-3.5 and an early Claude. Newer models are not
+  covered.
+- **English texts of 200–1,500 characters.** Short texts are much harder
+  to classify.
 - **Do not use this to accuse anyone.** Even at a 1% false-positive rate,
   1 in 100 honest writers is flagged, and the rate is higher for writing
   unlike HC3's (non-native English, formal or technical prose).
-- **One run, one seed.** GPU inference on MPS is not bit-for-bit
-  repeatable.
+- **One run, one seed** for the HC3 results. GPU inference on MPS is not
+  bit-for-bit repeatable.
 
 ## Data and models
 
 HC3 (Hello-SimpleAI), CC BY-SA 4.0, pinned to revision `4d0ff18`.
+Ghostbuster data (Verma et al., 2024), CC BY 3.0, pinned to commit
+`86ebd72`.
 Paraphraser `humarin/chatgpt_paraphraser_on_T5_base` (OpenRAIL), scoring
 model GPT-2 (MIT). All are downloaded when run, not included here.
 
