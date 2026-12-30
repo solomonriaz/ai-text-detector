@@ -9,7 +9,7 @@ jobs:
   words:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 120
-    strategy: {fail-fast: false, matrix: {a: ["960000 3 21 1e-6", "960000 3 21 2e-7", "960000 4 22 1e-6", "960000 3 22 4e-8"]}}
+    strategy: {fail-fast: false, matrix: {a: ["4080000 3 22 4e-8", "4080000 3 22 1e-8", "4080000 2 22 2e-8", "4080000 3 23 2e-8"]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -18,4 +18,4 @@ T, y = draw(40000); R = raw(T); tf = [TfidfTransformer().fit(a) for a in R]; X =
 m = SGDClassifier(loss="log_loss", alpha=alpha, average=True); m.partial_fit(X(R), y, classes=[0, 1]); seen = 40000; E = X(raw(list(ev.text)))
 while seen < n:
     T, y = draw(20000); m.partial_fit(X(raw(T)), y); seen += 20000
-    if seen % 240000 == 0 or seen >= n: summary(ev, m.decision_function(E), f"stream n={seen} words1-{wn} 2^{bits} a={alpha} {hold} {time.time()-t0:.0f}s")
+    if seen % 1000000 == 0 or seen >= n: summary(ev, m.decision_function(E), f"stream n={seen} words1-{wn} 2^{bits} a={alpha} {hold} {time.time()-t0:.0f}s")
