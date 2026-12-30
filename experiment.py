@@ -11,6 +11,8 @@ Steps:
    detection falls.
 4. Add paraphrased ChatGPT answers from *other* questions to training
    and measure how much detection recovers, and what it costs on human text.
+5. Combine the word model with GPT-2's statistics, with and without those
+   paraphrases in training.
 
 Paraphrases are cached in cache/. Writes metrics.json.
 """
@@ -21,11 +23,10 @@ import random
 
 import numpy as np
 import torch
-from scipy.sparse import hstack
-from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import roc_auc_score, roc_curve
+from sklearn.metrics import roc_auc_score
 
+from src.detector import Combined, fit_tfidf, report, threshold_at
 from src.text import clean
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -38,24 +39,6 @@ def device() -> str:
     if torch.backends.mps.is_available():
         return "mps"
     return "cuda" if torch.cuda.is_available() else "cpu"
-
-
-def tpr_at(y, s, fpr_target) -> float:
-    fpr, tpr, _ = roc_curve(y, s)
-    return float(np.interp(fpr_target, fpr, tpr))
-
-
-def threshold_at(y, s, fpr_target) -> float:
-    """Score above which at most fpr_target of human texts fall (from validation)."""
-    human = np.sort(s[y == 0])
-    return float(human[int(np.ceil((1 - fpr_target) * len(human))) - 1])
-
-
-def report(y, s, thr) -> dict:
-    flagged = s > thr
-    return {"roc_auc": round(float(roc_auc_score(y, s)), 4),
-            "ai_caught_at_val_threshold": round(float(flagged[y == 1].mean()), 4),
-            "human_flagged_at_val_threshold": round(float(flagged[y == 0].mean()), 4)}
 
 
 def cached(name: str, texts: list[str], fn) -> list[str]:
@@ -124,14 +107,6 @@ def main() -> None:
         .predict_proba(np.c_[[len(t) for t in te]])[:, 1])), 4)
 
     # 2a. Stylometric detector.
-    def fit_tfidf(texts, y):
-        w = TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, max_features=200_000)
-        c = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=3, sublinear_tf=True,
-                            max_features=200_000)
-        X = hstack([w.fit_transform(texts), c.fit_transform(texts)]).tocsr()
-        m = LogisticRegression(max_iter=4000).fit(X, y)
-        return lambda t: m.predict_proba(hstack([w.transform(t), c.transform(t)]).tocsr())[:, 1]
-
     tfidf = fit_tfidf(tr, y_tr)
     thr_tfidf = threshold_at(y_va, tfidf(va), 0.01)
 
@@ -140,13 +115,13 @@ def main() -> None:
     dev = device()
     from src.perplexity import Scorer
     scorer = Scorer(dev)
-    F_tr, F_va = scorer.features(tr), scorer.features(va)
-    ppl = LogisticRegression(max_iter=1000).fit(F_tr, y_tr)
-    ppl_score = lambda t: ppl.predict_proba(scorer.features(t))[:, 1]
-    thr_ppl = threshold_at(y_va, ppl.predict_proba(F_va)[:, 1], 0.01)
+    F_tr, F_va, F_te = scorer.features(tr), scorer.features(va), scorer.features(te)
+    ppl = LogisticRegression(max_iter=1000).fit(F_tr[:, :3], y_tr)
+    ppl_score = lambda F: ppl.predict_proba(F[:, :3])[:, 1]
+    thr_ppl = threshold_at(y_va, ppl_score(F_va), 0.01)
 
     results["clean_test"] = {"tfidf": report(y_te, tfidf(te), thr_tfidf),
-                             "gpt2_logprob": report(y_te, ppl_score(te), thr_ppl)}
+                             "gpt2_logprob": report(y_te, ppl_score(F_te), thr_ppl)}
     print(json.dumps(results, indent=2), flush=True)
 
     # 3. Attack: paraphrase the test set's ChatGPT answers.
@@ -154,8 +129,9 @@ def main() -> None:
     para = Paraphraser(dev)
     te_a_para = cached("test_ai_paraphrased", te_a_c, para.rewrite)
     attacked = te_h_c + te_a_para
+    F_attacked = np.r_[F_te[:len(te_h_c)], scorer.features(te_a_para)]
     results["paraphrased_test"] = {"tfidf": report(y_te, tfidf(attacked), thr_tfidf),
-                                   "gpt2_logprob": report(y_te, ppl_score(attacked), thr_ppl)}
+                                   "gpt2_logprob": report(y_te, ppl_score(F_attacked), thr_ppl)}
     print(json.dumps(results["paraphrased_test"], indent=2), flush=True)
 
     # 4. Hardening: paraphrased ChatGPT answers from other questions join training.
@@ -174,6 +150,20 @@ def main() -> None:
     results["control_more_clean_data_tfidf"] = {
         "clean_test": report(y_te, more(te), thr_more),
         "paraphrased_test": report(y_te, more(attacked), thr_more)}
+
+    # 5. The word model and all of GPT-2's statistics, stacked. Each question's
+    # two answers share a group, and so does each extra paraphrase.
+    question = np.r_[np.arange(len(tr_h)), np.arange(len(tr_a))]
+    F_adv = scorer.features(adv_para)
+    for name, texts, stats, y, groups in [
+            ("combined", tr, F_tr, y_tr, question),
+            ("combined_hardened", tr2, np.r_[F_tr, F_adv], y_tr2,
+             np.r_[question, len(tr_h) + np.arange(len(adv_para))])]:
+        both = Combined().fit(texts, stats, y, groups)
+        thr_both = threshold_at(y_va, both.score(va, F_va), 0.01)
+        results[name] = {
+            "clean_test": report(y_te, both.score(te, F_te), thr_both),
+            "paraphrased_test": report(y_te, both.score(attacked, F_attacked), thr_both)}
 
     # How much did the paraphraser change the text? (word overlap)
     def overlap(a, b):
