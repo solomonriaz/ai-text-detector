@@ -14,5 +14,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
       - run: pip install -q datasets huggingface_hub
-      - run: python lab/survey.py
-      - run: python lab/peek.py browndw/human-ai-parallel-corpus pangram/editlens_iclr liamdugan/raid yaful/MAGE lmarena-ai/arena-human-preference-140k lmarena-ai/arena-expert-5k gsingh1-py/train open-text-detector/heterogeneous-ai-spans wasitaigeneratedcom/ai-detector-benchmark-2026-09 qwedsacf/ivypanda-essays ccdv/arxiv-summarization euclaise/writingprompts Hello-SimpleAI/HC3
+      - run: python lab/peek.py browndw/human-ai-parallel-corpus-2 Manusagents/GPT-5.5-Gemini-3.1-Pro-Grok-4-Claude-Fable-5-Mythos-5-Qwen-3.7-Max-and-more-Distillation-Dataset wasitaigeneratedcom/ai-detector-benchmark-2026-09 open-text-detector/heterogeneous-ai-spans rasbt/human-vs-ai-50k acmc/multi_domain_ai_human_text johnson/AI-writing-detector-dataset adaptive-classifier/ai-detector-data coai/ai-text-detection-training R-obi/ai-text-detection Crownelius/Creative-Writing-Gemini3Pro-2700x forreview43/ai-vs-human-rubric-companion-data ksasse/government-ai-detection dhlee3000/LMD-AI-Detection
