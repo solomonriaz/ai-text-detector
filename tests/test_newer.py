@@ -3,6 +3,7 @@ import pandas as pd
 
 import experiment
 import newer
+import redteam_newer
 from scripts.download_newer import shared, wordings
 from src.detector import WordStream
 from src.neural import WINDOW, crop, windows
@@ -66,3 +67,16 @@ def test_word_stream_learns_in_batches():
         model.learn(ai[i:i + 20] + people[i:i + 20], [1] * 20 + [0] * 20)
     s = model.score(["It is important to note the crucial role of maps.", "no clue honestly, ask my cousin"])
     assert s[0] > 0 > s[1]
+
+
+def test_opening_keeps_whole_sentences():
+    text = redteam_newer.opening(STORY)
+    assert STORY.startswith(text) and text.endswith(".") and 1300 < len(text) <= redteam_newer.MAX_CHARS
+
+
+def test_version_takes_the_asked_rewrite_or_the_last_one():
+    ways = [["The ship went at dawn.", "Off it went at dawn."], []]
+    text = "The boat left at dawn. Nobody waved."
+    assert redteam_newer.version(text, ways, 0) == "The ship went at dawn. Nobody waved."
+    assert redteam_newer.version(text, ways, 9) == "Off it went at dawn. Nobody waved."
+    assert redteam_newer.version(text, ways, 0, keep=lambda i: True) == text

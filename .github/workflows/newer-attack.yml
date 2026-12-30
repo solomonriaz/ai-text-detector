@@ -1,0 +1,139 @@
+# The full run of redteam_newer.py, started by hand from the Actions tab with the
+# number of a finished "newer AIs" run, whose trained models it attacks.
+name: newer AIs, attacked
+
+on:
+  workflow_dispatch:
+    inputs:
+      run: {description: "Run ID of the finished newer AIs run", required: true}
+  push:
+    branches: [claude/newer-ais-vbfq1r]
+    paths: [lab/go8.txt]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  DNNL_DEFAULT_FPMATH_MODE: BF16
+  RUN: ${{ inputs.run || '52819075539' }}
+
+jobs:
+  rewrite:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: {shard: [0, 1, 2, 3]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
+      - run: python -u redteam_newer.py rewrite ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: {name: "rewrites-${{ matrix.shard }}", path: cache/redteam_newer}
+
+  study:
+    needs: rewrite
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "newer-{words,electra,roberta,deberta}", merge-multiple: true, path: models, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {name: newer-results, path: ., run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "rewrites-*", merge-multiple: true, path: cache/redteam_newer}
+      - run: python -u redteam_newer.py study
+      - uses: actions/upload-artifact@v4
+        with: {name: "lessons", path: cache/redteam_newer/lessons.parquet}
+
+  attack:
+    needs: rewrite
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
+      - run: python scripts/download_vectors.py && python scripts/download_ghostbuster.py
+      - uses: actions/download-artifact@v4
+        with: {pattern: "newer-{words,electra,roberta,deberta}", merge-multiple: true, path: models, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {name: newer-results, path: ., run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "rewrites-*", merge-multiple: true, path: cache/redteam_newer}
+      - run: python -u redteam_newer.py attack
+      - uses: actions/upload-artifact@v4
+        with: {name: "open", path: cache/redteam_newer/open.parquet}
+
+  harden:
+    needs: study
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: {part: [words, electra, roberta, deberta]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "newer-{words,electra,roberta,deberta}", merge-multiple: true, path: models, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {name: newer-results, path: ., run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {name: lessons, path: cache/redteam_newer}
+      - run: python -u redteam_newer.py harden ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: "hardened-${{ matrix.part }}", path: models/newer/hardened}
+
+  again:
+    needs: [attack, harden]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
+      - run: python scripts/download_vectors.py && python scripts/download_ghostbuster.py
+      - uses: actions/download-artifact@v4
+        with: {pattern: "newer-{words,electra,roberta,deberta}", merge-multiple: true, path: models, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {name: newer-results, path: ., run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {name: scores-before, path: models/newer, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "{rewrites-*,lessons,open}", merge-multiple: true, path: cache/redteam_newer}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "hardened-*", merge-multiple: true, path: models/newer/hardened}
+      - run: python -u redteam_newer.py join
+      - run: python -u redteam_newer.py attack again
+      - run: python -u redteam_newer.py report
+      - uses: actions/upload-artifact@v4
+        with:
+          name: attacked-results
+          path: |
+            metrics_newer_hardened.json
+            metrics_redteam_newer.json
+            cache/redteam_newer/open*.parquet
+            models/newer/hardened/joined.pkl
+            models/newer/hardened/scores.parquet
