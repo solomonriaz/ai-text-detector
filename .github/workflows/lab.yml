@@ -6,12 +6,23 @@ on:
 permissions:
   contents: read
 jobs:
-  survey:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: actions/cache@v4
+        with: {path: pool, key: "pool-${{ hashFiles('lab/data.py') }}"}
+      - run: pip install -q datasets huggingface_hub pandas pyarrow
+      - run: test -f pool/pool.parquet || python -u lab/data.py
+  speed:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
-      - run: pip install -q datasets huggingface_hub pandas pyarrow duckdb
-      - run: python lab/stats.py
+      - run: pip install -q torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers sentencepiece tiktoken protobuf
+      - run: python -u lab/speed.py
