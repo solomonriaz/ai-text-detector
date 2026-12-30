@@ -1,12 +1,9 @@
-# The full HC3 experiment, which needs Hugging Face and takes a few hours on a CPU.
-# It runs on a standard runner, which is free for a public repository.
+# The full HC3 experiment, started by hand from the Actions tab. It takes about
+# four hours on a standard runner, which is free for a public repository.
 name: experiment
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/code-run-vbfq1r]
-    paths: [.github/workflows/experiment.yml]
 
 permissions:
   contents: read

@@ -59,6 +59,10 @@ positives on validation.
 | TF-IDF + more original data (control) | paraphrased | 0.980 | 70.1% | 1.2% |
 | **TF-IDF, adversarially trained** | original | 0.993 | 93.5% | 2.0% |
 | **TF-IDF, adversarially trained** | **paraphrased** | **0.994** | **93.5%** | 2.0% |
+| Combined | original | 0.999 | **99.1%** | 0.9% |
+| Combined | paraphrased | 0.994 | 88.1% | 0.9% |
+| **Combined, adversarially trained** | original | 0.999 | 98.7% | 1.1% |
+| **Combined, adversarially trained** | **paraphrased** | **0.998** | **96.5%** | 1.1% |
 
 - **Paraphrasing defeats the zero-shot detector.** It drops from catching
   95.9% to 43.7%. Rewriting moves the text away from what GPT-2 expects,
@@ -72,8 +76,13 @@ positives on validation.
   adds the same 1,500 answers *without* paraphrasing and only reaches
   70.1%.
 - **The price is false positives.** At the same validation-set threshold,
-  the hardened detector flags 2.0% of human answers instead of 1.1%.
+  the hardened TF-IDF detector flags 2.0% of human answers instead of 1.1%.
   For a tool that accuses people, that cost matters.
+- **Combining the detectors removes most of that price.** One small logistic
+  layer over the TF-IDF score and GPT-2's statistics, trained on the same
+  paraphrases, catches more of both kinds and flags 1.1% of human answers.
+  Without paraphrases in training it is the best on original answers (99.1%)
+  but catches only 88.1% of paraphrased ones.
 
 ## Two detectors together, on text they never saw
 
@@ -113,9 +122,8 @@ validation:
 The LM statistics here are the mean and spread of the token
 log-probabilities published with the data (OpenAI's `ada`). On HC3,
 `experiment.py` computes them with GPT-2 and adds two more: entropy, and
-the curvature score from Fast-DetectGPT (Bao et al., 2024). It trains the
-combined detector too, but `metrics.json` is from before that step, so
-there is no HC3 result for it yet.
+the curvature score from Fast-DetectGPT (Bao et al., 2024). Its results are
+in the table above.
 
 ## Run it
 
