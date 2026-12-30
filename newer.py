@@ -84,8 +84,14 @@ def excerpt(text: str, rng: np.random.Generator) -> str:
 def train(part: str) -> None:
     d = pd.read_parquet(DATA / "train.parquet")
     d = d[d.part == "train"].reset_index(drop=True)
-    texts, y, p, rng = d.text.to_numpy(), d.label.to_numpy(), draw_weights(d), np.random.default_rng(PARTS.index(part))
-    MODELS.mkdir(parents=True, exist_ok=True)
+    learn(part, d, draw_weights(d), MODELS)
+
+
+def learn(part: str, d: pd.DataFrame, p: np.ndarray, folder: pathlib.Path, more: tuple | None = None) -> None:
+    """Train one part on texts drawn with chances `p`, into `folder`. `more` = (excerpts, learning
+    rate) goes on training the neural model that is already in MODELS."""
+    texts, y, rng = d.text.to_numpy(), d.label.to_numpy(), np.random.default_rng(PARTS.index(part))
+    folder.mkdir(parents=True, exist_ok=True)
     if part == "words":
         model = WordStream()
         for n in range(WORD_EXCERPTS // WORD_BATCH):
@@ -93,13 +99,15 @@ def train(part: str) -> None:
             model.learn([excerpt(t, rng) for t in texts[i]], y[i])
             if n % 20 == 19:
                 print(f"{(n + 1) * WORD_BATCH:,} excerpts", flush=True)
-        (MODELS / "words.pkl").write_bytes(pickle.dumps(model))
+        (folder / "words.pkl").write_bytes(pickle.dumps(model))
     else:
         from experiment import device
         from src.neural import Neural
         torch.manual_seed(PARTS.index(part))
         base, learning_rate, excerpts = NEURAL[part]
-        Neural(device(), base).fit(texts, y, rng.choice(len(d), excerpts, p=p), learning_rate, rng).save(MODELS / part)
+        if more:
+            base, (excerpts, learning_rate) = MODELS / part, more
+        Neural(device(), base).fit(texts, y, rng.choice(len(d), excerpts, p=p), learning_rate, rng).save(folder / part)
 
 
 def held_out() -> pd.DataFrame:
@@ -133,17 +141,17 @@ def score_before(texts) -> np.ndarray:
     return model.score(cut, lm.features(cut)) - limit
 
 
-def score(part: str) -> None:
+def score(part: str, folder: pathlib.Path = MODELS) -> None:
     d = held_out()
     if part == "before":
         s = score_before(d.text)
     elif part == "words":
-        s = pickle.loads((MODELS / "words.pkl").read_bytes()).score(d.text)
+        s = pickle.loads((folder / "words.pkl").read_bytes()).score(d.text)
     else:
         from experiment import device
         from src.neural import Neural
-        s = Neural(device(), MODELS / part).score(list(d.text))
-    np.save(MODELS / f"{part}_scores.npy", s)
+        s = Neural(device(), folder / part).score(list(d.text))
+    np.save(folder / f"{part}_scores.npy", s)
 
 
 def rates(ai_flagged, human_flagged) -> dict:
@@ -180,9 +188,9 @@ def compare(d: pd.DataFrame) -> dict:
     return out
 
 
-def test() -> None:
+def test(folder: pathlib.Path = MODELS, report: str = "metrics_newer.json") -> None:
     d = held_out()
-    found = {part: np.load(MODELS / f"{part}_scores.npy") for part in ("before", *PARTS)}
+    found = {part: np.load((MODELS if part == "before" else folder) / f"{part}_scores.npy") for part in ("before", *PARTS)}
     d["before_score"] = found["before"]
     d["words_score"] = found["words"]
     d["neural_score"] = np.mean([found[part] for part in NEURAL], axis=0)
@@ -196,7 +204,7 @@ def test() -> None:
         if name != "before":
             limits[name] = threshold_at(d.label[val].to_numpy(), s[val].to_numpy(), FALSE_POSITIVES)
         d[name] = s > limits[name]
-    (MODELS / "joined.pkl").write_bytes(pickle.dumps((layer, limits["combined"])))
+    (folder / "joined.pkl").write_bytes(pickle.dumps((layer, limits["combined"])))
 
     pool = pd.read_parquet(DATA / "train.parquet", columns=["part", "label", "model"])
     pool = pool[pool.part == "train"]
@@ -206,20 +214,21 @@ def test() -> None:
                          "false_positives_aimed_at": FALSE_POSITIVES},
                "familiar": {str(k): table(g) for k, g in d[d.part == "check"].drop(columns="gptzero").groupby("source")},
                "tests": {str(k): compare(g) for k, g in d[d.part == "test"].groupby("set")}}
-    (ROOT / "metrics_newer.json").write_text(json.dumps(results, indent=2) + "\n")
-    d.drop(columns="text").to_parquet(MODELS / "scores.parquet")
+    (ROOT / report).write_text(json.dumps(results, indent=2) + "\n")
+    d.drop(columns="text").to_parquet(folder / "scores.parquet")
     print(json.dumps({k: v["all"] for k, v in results["tests"].items()}, indent=2))
 
 
-def load():
-    """The trained detector: a score for each text, over 0 if it reads as AI-written."""
+def load(folder: pathlib.Path = MODELS):
+    """The trained detector: a score for each text, over 0 if it reads as AI-written.
+    Also its word model, which is quick enough to score single sentences with."""
     from experiment import device
     from src.neural import Neural
-    words = pickle.loads((MODELS / "words.pkl").read_bytes())
-    neural = [Neural(device(), MODELS / part) for part in NEURAL]
-    layer, limit = pickle.loads((MODELS / "joined.pkl").read_bytes())
+    words = pickle.loads((folder / "words.pkl").read_bytes())
+    neural = [Neural(device(), folder / part) for part in NEURAL]
+    layer, limit = pickle.loads((folder / "joined.pkl").read_bytes())
     return lambda texts: layer.decision_function(
-        np.c_[words.score(texts), np.mean([n.score(texts) for n in neural], axis=0)]) - limit
+        np.c_[words.score(texts), np.mean([n.score(texts) for n in neural], axis=0)]) - limit, words.score
 
 
 if __name__ == "__main__":
@@ -231,7 +240,7 @@ if __name__ == "__main__":
         case ["test"]:
             test()
         case ["check", path]:
-            over = load()([plain(pathlib.Path(path).read_text())])[0]
+            over = load()[0]([plain(pathlib.Path(path).read_text())])[0]
             print(f"{'AI-written' if over > 0 else 'no sign of AI'} ({over:+.1f}; it says AI above 0)")
         case _:
             sys.exit(__doc__)

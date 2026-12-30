@@ -1,0 +1,43 @@
+name: lab7
+on:
+  push:
+    branches: [claude/newer-ais-vbfq1r]
+    paths: [lab/go7.txt]
+permissions:
+  contents: read
+jobs:
+  rewrite:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 300
+    env: {DNNL_DEFAULT_FPMATH_MODE: BF16}
+    strategy:
+      fail-fast: false
+      matrix: {shard: [0, 1, 2, 3]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
+      - run: |
+          python - <<'P'
+          from huggingface_hub import HfApi
+          print("revision", HfApi().model_info("Qwen/Qwen2.5-1.5B-Instruct").sha)
+          P
+      - run: python -u redteam_newer.py rewrite ${{ matrix.shard }}
+      - run: |
+          python - <<'P'
+          import glob, json, pandas as pd
+          from src.text import sentences
+          from src.humanize import faithful
+          d = pd.read_parquet(glob.glob("cache/redteam_newer/*.parquet"))
+          print(d.groupby(["group", "source"]).size())
+          ok = [faithful(s, w) for t, a in zip(d.text, d.ways) for s, some in zip(sentences(t), json.loads(a)) for w in some]
+          print("kept", sum(ok), "of", len(ok))
+          for t, a in list(zip(d.text, d.ways))[:12]:
+              for s, some in list(zip(sentences(t), json.loads(a)))[:3]:
+                  print("-", s); [print("   >" if faithful(s, w) else "   x", w) for w in some]
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: "rewrites-${{ matrix.shard }}", path: cache/redteam_newer/*.parquet}

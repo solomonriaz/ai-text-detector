@@ -46,7 +46,7 @@ class WordStream:
             x.data = 1 + np.log(x.data)
             return x
         parts = [p for p in np.array_split(np.arange(len(texts)), 8) if len(p)]
-        out = Parallel(n_jobs=4)(delayed(count)(v, [texts[i] for i in p]) for v in self.vectorizers for p in parts)
+        out = Parallel(n_jobs=4 if len(texts) > 200 else 1)(delayed(count)(v, [texts[i] for i in p]) for v in self.vectorizers for p in parts)
         return [vstack(out[:len(parts)]), vstack(out[len(parts):])]
 
     def learn(self, texts, y) -> None:
