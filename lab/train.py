@@ -2,9 +2,9 @@ import argparse, math, os, sys, time, numpy as np, torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 sys.path.insert(0, "lab"); from common import *
 a = argparse.ArgumentParser(); a.add_argument("--model"); a.add_argument("--hold", default="ood"); a.add_argument("--minutes", type=float); a.add_argument("--lr", type=float, default=3e-5)
-a.add_argument("--len", type=int, default=256); a.add_argument("--bs", type=int, default=16); a.add_argument("--seed", type=int, default=0); a.add_argument("--amp", type=int, default=0); a.add_argument("--save", default=""); a.add_argument("--freeze", type=int, default=0)
+a.add_argument("--len", type=int, default=256); a.add_argument("--bs", type=int, default=16); a.add_argument("--seed", type=int, default=0); a.add_argument("--amp", type=int, default=0); a.add_argument("--save", default=""); a.add_argument("--extra", type=int, default=0); a.add_argument("--cap", type=int, default=300)
 a = a.parse_args(); torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed)
-tr, ev, t = load(a.hold); w = weights(tr); order = rng.choice(len(tr), 400000, p=w); texts, labels = tr.text.values, tr.label.values
+tr, ev, t = load(a.hold, a.extra, a.cap); w = weights(tr); order = rng.choice(len(tr), 400000, p=w); texts, labels = tr.text.values, tr.label.values
 tok = AutoTokenizer.from_pretrained(a.model); net = AutoModelForSequenceClassification.from_pretrained(a.model, num_labels=1, dtype=torch.float32)
 amp = lambda: torch.autocast("cpu", torch.bfloat16, enabled=bool(a.amp))
 def crop(x):

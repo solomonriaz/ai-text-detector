@@ -1,0 +1,30 @@
+name: lab4
+on:
+  push:
+    branches: [claude/newer-ais-vbfq1r]
+    paths: [lab/go4.txt]
+permissions:
+  contents: read
+jobs:
+  final:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 358
+    env: {DNNL_DEFAULT_FPMATH_MODE: BF16}
+    strategy:
+      fail-fast: false
+      matrix:
+        run:
+          - "distilroberta-base --lr 4e-5 --minutes 285"
+          - "microsoft/deberta-v3-small --lr 4e-5 --minutes 270"
+          - "FacebookAI/roberta-base --lr 2e-5 --minutes 240"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: actions/cache/restore@v4
+        with: {path: pool, key: "mined-none-${{ hashFiles('lab/data.py', 'lab/mine.py') }}", fail-on-cache-miss: true}
+      - run: pip install -q torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers sentencepiece tiktoken protobuf pandas pyarrow scikit-learn
+      - run: python -u lab/train.py --amp 1 --hold none --extra 1 --cap 800 --save out --model ${{ matrix.run }}
+      - run: echo "name=$(echo '${{ matrix.run }}' | tr -c 'a-zA-Z0-9.\n' '_')" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with: {name: "final-${{ env.name }}", path: out}
