@@ -2,6 +2,8 @@ import sqlite3
 
 import numpy as np
 import pandas as pd
+import torch
+from transformers import BertConfig, BertForSequenceClassification, BertTokenizerFast
 
 import experiment
 import newer
@@ -9,7 +11,7 @@ import redteam_newer
 from scripts import download_newer
 from scripts.download_newer import shared, wordings
 from src.detector import WordStream
-from src.neural import WINDOW, crop, windows
+from src.neural import WINDOW, Neural, crop, windows
 from src.text import plain, whole
 
 STORY = "The boat left at dawn. Nobody on the quay waved, because nobody had been told. " * 60
@@ -114,3 +116,20 @@ def test_essays_come_with_who_wrote_them_and_gptzeros_verdict(tmp_path, monkeypa
     monkeypatch.setattr(download_newer, "repository", lambda name: tmp_path)
     rows = [(r["text"], r["label"], r["kind"], r["gptzero"]) for r in download_newer.essays_rows()]
     assert rows == [("mine", 0, "human", None), ("polished", 1, "polished", True), ("reworded", 1, "paraphrased", False)]
+
+
+def test_average_lies_between_the_two_copies(tmp_path, monkeypatch):
+    (tmp_path / "vocab.txt").write_text("\n".join(["[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]", "a", "ship", "left"]))
+    shape = BertConfig(vocab_size=8, hidden_size=8, num_hidden_layers=1, num_attention_heads=1, intermediate_size=8, num_labels=1)
+    weights = []
+    for n in range(newer.COPIES):
+        torch.manual_seed(n)
+        copy = BertForSequenceClassification(shape)
+        copy.save_pretrained(tmp_path / "copies" / f"electra-{n}")
+        BertTokenizerFast(str(tmp_path / "vocab.txt")).save_pretrained(tmp_path / "copies" / f"electra-{n}")
+        weights.append(copy.classifier.weight.detach())
+    monkeypatch.setattr(newer, "MODELS", tmp_path)
+    newer.average("electra")
+    model = Neural("cpu", tmp_path / "electra")
+    assert torch.allclose(model.model.classifier.weight, sum(weights) / len(weights))
+    assert len(model.score(["a ship left", "left"])) == 2

@@ -1,5 +1,5 @@
 # The full run of newer.py, started by hand from the Actions tab. It takes about
-# six hours on standard Arm runners, which are free for a public repository.
+# eleven hours on standard Arm runners, which are free for a public repository.
 name: newer AIs
 
 on:
@@ -49,10 +49,30 @@ jobs:
         with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
       - run: python -u newer.py train ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
-        with: {name: "newer-${{ matrix.part }}", path: models}
+        with: {name: "first-${{ matrix.part }}", path: models}
+
+  again:  # the neural models' second round
+    needs: train
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: {part: [electra, roberta, deberta], copy: [0, 1]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
+      - uses: actions/download-artifact@v4
+        with: {name: "first-${{ matrix.part }}", path: models}
+      - run: python -u newer.py again ${{ matrix.part }} ${{ matrix.copy }}
+      - uses: actions/upload-artifact@v4
+        with: {name: "copy-${{ matrix.part }}-${{ matrix.copy }}", path: models/newer/copies}
 
   score:
-    needs: train
+    needs: again
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 240
     strategy:
@@ -65,8 +85,20 @@ jobs:
       - run: pip install -r requirements.txt
       - uses: actions/cache/restore@v4
         with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
-      - uses: actions/download-artifact@v4
-        with: {name: "newer-${{ matrix.part }}", path: models}
+      - if: matrix.part == 'words'
+        uses: actions/download-artifact@v4
+        with: {name: first-words, path: models}
+      - if: matrix.part != 'words'
+        uses: actions/download-artifact@v4
+        with: {pattern: "copy-${{ matrix.part }}-*", merge-multiple: true, path: models/newer/copies}
+      - if: matrix.part != 'words'
+        run: python newer.py average ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: "newer-${{ matrix.part }}"
+          path: |
+            models
+            !models/newer/copies
       - run: python -u newer.py score ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         with: {name: "scores-${{ matrix.part }}", path: models/newer/*_scores.npy}

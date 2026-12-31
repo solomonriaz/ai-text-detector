@@ -8,9 +8,14 @@
       "FacebookAI/roberta-base": 50000,
       "microsoft/deberta-v3-small": 80000
     },
+    "second_round_excerpts": {
+      "google/electra-base-discriminator": 90000,
+      "FacebookAI/roberta-base": 90000,
+      "microsoft/deberta-v3-small": 144000
+    },
     "layer": {
-      "words_score": 4.253,
-      "neural_score": 3.949
+      "words_score": 4.292,
+      "neural_score": 4.178
     },
     "false_positives_aimed_at": 0.005
   },
@@ -25,11 +30,11 @@
         "ai_caught_of": 300
       },
       "neural": {
-        "ai_caught": 0.9667,
+        "ai_caught": 0.9767,
         "ai_caught_of": 300
       },
       "combined": {
-        "ai_caught": 0.9833,
+        "ai_caught": 0.9867,
         "ai_caught_of": 300
       }
     },
@@ -47,13 +52,13 @@
         "human_flagged_of": 300
       },
       "neural": {
-        "ai_caught": 0.9633,
+        "ai_caught": 0.9833,
         "ai_caught_of": 300,
         "human_flagged": 0.0,
         "human_flagged_of": 300
       },
       "combined": {
-        "ai_caught": 0.9867,
+        "ai_caught": 0.9833,
         "ai_caught_of": 300,
         "human_flagged": 0.0,
         "human_flagged_of": 300
@@ -73,7 +78,7 @@
         "human_flagged_of": 122
       },
       "neural": {
-        "ai_caught": 0.98,
+        "ai_caught": 0.99,
         "ai_caught_of": 300,
         "human_flagged": 0.0,
         "human_flagged_of": 122
@@ -117,15 +122,15 @@
         "human_flagged_of": 300
       },
       "neural": {
-        "ai_caught": 0.99,
+        "ai_caught": 0.9967,
         "ai_caught_of": 300,
-        "human_flagged": 0.0,
+        "human_flagged": 0.0033,
         "human_flagged_of": 300
       },
       "combined": {
-        "ai_caught": 0.9933,
+        "ai_caught": 0.9967,
         "ai_caught_of": 300,
-        "human_flagged": 0.0033,
+        "human_flagged": 0.0067,
         "human_flagged_of": 300
       }
     },
@@ -139,7 +144,7 @@
         "human_flagged_of": 300
       },
       "neural": {
-        "human_flagged": 0.0033,
+        "human_flagged": 0.0067,
         "human_flagged_of": 300
       },
       "combined": {
@@ -157,7 +162,7 @@
         "ai_caught_of": 300
       },
       "neural": {
-        "ai_caught": 0.9933,
+        "ai_caught": 0.9967,
         "ai_caught_of": 300
       },
       "combined": {
@@ -175,7 +180,7 @@
         "human_flagged_of": 300
       },
       "neural": {
-        "human_flagged": 0.0033,
+        "human_flagged": 0.0,
         "human_flagged_of": 300
       },
       "combined": {
@@ -208,7 +213,7 @@
         "combined": {
           "ai_caught": 1.0,
           "ai_caught_of": 150,
-          "human_flagged": 0.0267,
+          "human_flagged": 0.02,
           "human_flagged_of": 150
         },
         "gptzero": {
@@ -222,7 +227,7 @@
         "before": 0.7861,
         "words": 0.9947,
         "neural": 1.0,
-        "combined": 0.9982
+        "combined": 0.9984
       },
       "ai_caught_if_1pct_of_these_people_are_flagged": {
         "before": 0.3267,
@@ -289,7 +294,7 @@
             "human_flagged_of": 150
           },
           "combined": {
-            "human_flagged": 0.0267,
+            "human_flagged": 0.02,
             "human_flagged_of": 150
           },
           "gptzero": {
@@ -423,7 +428,7 @@
             "human_flagged_of": 150
           },
           "combined": {
-            "human_flagged": 0.0267,
+            "human_flagged": 0.02,
             "human_flagged_of": 150
           },
           "gptzero": {
@@ -514,7 +519,7 @@
           "human_flagged_of": 1977
         },
         "neural": {
-          "ai_caught": 0.9851,
+          "ai_caught": 0.9845,
           "ai_caught_of": 7940,
           "human_flagged": 0.0025,
           "human_flagged_of": 1977
@@ -547,8 +552,8 @@
       "ai_caught_if_1pct_of_these_people_are_flagged": {
         "before": 0.071,
         "words": 0.9883,
-        "neural": 0.9933,
-        "combined": 0.9953
+        "neural": 0.9937,
+        "combined": 0.9958
       },
       "by_model": {
         "claude-opus-4-20250514": {
@@ -561,11 +566,11 @@
             "ai_caught_of": 1986
           },
           "neural": {
-            "ai_caught": 0.9794,
+            "ai_caught": 0.9783,
             "ai_caught_of": 1986
           },
           "combined": {
-            "ai_caught": 0.9869,
+            "ai_caught": 0.9864,
             "ai_caught_of": 1986
           },
           "gptzero": {
@@ -583,11 +588,11 @@
             "ai_caught_of": 1986
           },
           "neural": {
-            "ai_caught": 0.9919,
+            "ai_caught": 0.9904,
             "ai_caught_of": 1986
           },
           "combined": {
-            "ai_caught": 0.995,
+            "ai_caught": 0.9955,
             "ai_caught_of": 1986
           },
           "gptzero": {
@@ -595,7 +600,7 @@
             "ai_caught_of": 1984
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.995,
+            "ai_caught": 0.9955,
             "ai_caught_of": 1984
           }
         },
@@ -609,11 +614,11 @@
             "ai_caught_of": 1983
           },
           "neural": {
-            "ai_caught": 0.9748,
+            "ai_caught": 0.9743,
             "ai_caught_of": 1983
           },
           "combined": {
-            "ai_caught": 0.9834,
+            "ai_caught": 0.9829,
             "ai_caught_of": 1983
           },
           "gptzero": {
@@ -631,11 +636,11 @@
             "ai_caught_of": 1985
           },
           "neural": {
-            "ai_caught": 0.9945,
+            "ai_caught": 0.995,
             "ai_caught_of": 1985
           },
           "combined": {
-            "ai_caught": 0.9955,
+            "ai_caught": 0.996,
             "ai_caught_of": 1985
           },
           "gptzero": {
@@ -681,7 +686,7 @@
             "human_flagged_of": 196
           },
           "neural": {
-            "ai_caught": 0.9397,
+            "ai_caught": 0.9372,
             "ai_caught_of": 796,
             "human_flagged": 0.0,
             "human_flagged_of": 196
@@ -713,13 +718,13 @@
             "human_flagged_of": 199
           },
           "neural": {
-            "ai_caught": 0.96,
+            "ai_caught": 0.9563,
             "ai_caught_of": 800,
             "human_flagged": 0.0201,
             "human_flagged_of": 199
           },
           "combined": {
-            "ai_caught": 0.975,
+            "ai_caught": 0.9762,
             "ai_caught_of": 800,
             "human_flagged": 0.005,
             "human_flagged_of": 199
@@ -745,13 +750,13 @@
             "human_flagged_of": 300
           },
           "neural": {
-            "ai_caught": 0.9908,
+            "ai_caught": 0.9892,
             "ai_caught_of": 1200,
             "human_flagged": 0.0033,
             "human_flagged_of": 300
           },
           "combined": {
-            "ai_caught": 0.9917,
+            "ai_caught": 0.99,
             "ai_caught_of": 1200,
             "human_flagged": 0.0,
             "human_flagged_of": 300
@@ -763,7 +768,7 @@
             "human_flagged_of": 300
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.9917,
+            "ai_caught": 0.99,
             "ai_caught_of": 1199,
             "human_flagged": 0.0,
             "human_flagged_of": 300
@@ -789,7 +794,7 @@
             "human_flagged_of": 1000
           },
           "combined": {
-            "ai_caught": 0.9998,
+            "ai_caught": 1.0,
             "ai_caught_of": 4000,
             "human_flagged": 0.0,
             "human_flagged_of": 1000
@@ -815,7 +820,7 @@
             "human_flagged_of": 90
           },
           "neural": {
-            "ai_caught": 0.9335,
+            "ai_caught": 0.9415,
             "ai_caught_of": 376,
             "human_flagged": 0.0,
             "human_flagged_of": 90
@@ -847,7 +852,7 @@
             "human_flagged_of": 192
           },
           "neural": {
-            "ai_caught": 1.0,
+            "ai_caught": 0.9987,
             "ai_caught_of": 768,
             "human_flagged": 0.0,
             "human_flagged_of": 192
@@ -888,15 +893,15 @@
           "human_flagged_of": 495
         },
         "neural": {
-          "ai_caught": 0.7997,
+          "ai_caught": 0.8249,
           "ai_caught_of": 594,
-          "human_flagged": 0.0,
+          "human_flagged": 0.002,
           "human_flagged_of": 495
         },
         "combined": {
-          "ai_caught": 0.8906,
+          "ai_caught": 0.8956,
           "ai_caught_of": 594,
-          "human_flagged": 0.0101,
+          "human_flagged": 0.0061,
           "human_flagged_of": 495
         },
         "gptzero": {
@@ -909,14 +914,14 @@
       "roc_auc": {
         "before": 0.6022,
         "words": 0.9736,
-        "neural": 0.9829,
-        "combined": 0.9851
+        "neural": 0.9858,
+        "combined": 0.9874
       },
       "ai_caught_if_1pct_of_these_people_are_flagged": {
         "before": 0.0202,
         "words": 0.8266,
-        "neural": 0.8586,
-        "combined": 0.8872
+        "neural": 0.8771,
+        "combined": 0.9007
       },
       "by_kind": {
         "human": {
@@ -929,11 +934,11 @@
             "human_flagged_of": 495
           },
           "neural": {
-            "human_flagged": 0.0,
+            "human_flagged": 0.002,
             "human_flagged_of": 495
           },
           "combined": {
-            "human_flagged": 0.0101,
+            "human_flagged": 0.0061,
             "human_flagged_of": 495
           },
           "gptzero": {
@@ -951,11 +956,11 @@
             "ai_caught_of": 297
           },
           "neural": {
-            "ai_caught": 0.6128,
+            "ai_caught": 0.6667,
             "ai_caught_of": 297
           },
           "combined": {
-            "ai_caught": 0.7811,
+            "ai_caught": 0.7912,
             "ai_caught_of": 297
           },
           "gptzero": {
@@ -973,7 +978,7 @@
             "ai_caught_of": 297
           },
           "neural": {
-            "ai_caught": 0.9865,
+            "ai_caught": 0.9832,
             "ai_caught_of": 297
           },
           "combined": {
@@ -997,11 +1002,11 @@
             "ai_caught_of": 198
           },
           "neural": {
-            "ai_caught": 0.7626,
+            "ai_caught": 0.798,
             "ai_caught_of": 198
           },
           "combined": {
-            "ai_caught": 0.8939,
+            "ai_caught": 0.904,
             "ai_caught_of": 198
           },
           "gptzero": {
@@ -1019,11 +1024,11 @@
             "ai_caught_of": 198
           },
           "neural": {
-            "ai_caught": 0.8788,
+            "ai_caught": 0.8889,
             "ai_caught_of": 198
           },
           "combined": {
-            "ai_caught": 0.9293,
+            "ai_caught": 0.9343,
             "ai_caught_of": 198
           },
           "gptzero": {
@@ -1041,7 +1046,7 @@
             "ai_caught_of": 198
           },
           "neural": {
-            "ai_caught": 0.7576,
+            "ai_caught": 0.7879,
             "ai_caught_of": 198
           },
           "combined": {
@@ -1063,11 +1068,11 @@
             "human_flagged_of": 495
           },
           "neural": {
-            "human_flagged": 0.0,
+            "human_flagged": 0.002,
             "human_flagged_of": 495
           },
           "combined": {
-            "human_flagged": 0.0101,
+            "human_flagged": 0.0061,
             "human_flagged_of": 495
           },
           "gptzero": {
@@ -1091,13 +1096,13 @@
             "human_flagged_of": 165
           },
           "neural": {
-            "ai_caught": 0.7727,
+            "ai_caught": 0.7879,
             "ai_caught_of": 198,
             "human_flagged": 0.0,
             "human_flagged_of": 165
           },
           "combined": {
-            "ai_caught": 0.8535,
+            "ai_caught": 0.8636,
             "ai_caught_of": 198,
             "human_flagged": 0.0,
             "human_flagged_of": 165
@@ -1123,15 +1128,15 @@
             "human_flagged_of": 165
           },
           "neural": {
-            "ai_caught": 0.9091,
+            "ai_caught": 0.9343,
             "ai_caught_of": 198,
-            "human_flagged": 0.0,
+            "human_flagged": 0.0061,
             "human_flagged_of": 165
           },
           "combined": {
             "ai_caught": 0.9949,
             "ai_caught_of": 198,
-            "human_flagged": 0.0303,
+            "human_flagged": 0.0182,
             "human_flagged_of": 165
           },
           "gptzero": {
@@ -1155,13 +1160,13 @@
             "human_flagged_of": 165
           },
           "neural": {
-            "ai_caught": 0.7172,
+            "ai_caught": 0.7525,
             "ai_caught_of": 198,
             "human_flagged": 0.0,
             "human_flagged_of": 165
           },
           "combined": {
-            "ai_caught": 0.8232,
+            "ai_caught": 0.8283,
             "ai_caught_of": 198,
             "human_flagged": 0.0,
             "human_flagged_of": 165
@@ -1184,13 +1189,13 @@
           "human_flagged_of": 514
         },
         "neural": {
-          "ai_caught": 0.789,
+          "ai_caught": 0.8143,
           "ai_caught_of": 474,
           "human_flagged": 0.0039,
           "human_flagged_of": 514
         },
         "combined": {
-          "ai_caught": 0.7827,
+          "ai_caught": 0.8017,
           "ai_caught_of": 474,
           "human_flagged": 0.0039,
           "human_flagged_of": 514
@@ -1202,7 +1207,7 @@
           "human_flagged_of": 55
         },
         "combined_where_gptzero": {
-          "ai_caught": 0.7827,
+          "ai_caught": 0.8017,
           "ai_caught_of": 474,
           "human_flagged": 0.0182,
           "human_flagged_of": 55
@@ -1210,13 +1215,13 @@
       },
       "roc_auc": {
         "words": 0.9601,
-        "neural": 0.9932,
-        "combined": 0.9923
+        "neural": 0.9935,
+        "combined": 0.9926
       },
       "ai_caught_if_1pct_of_these_people_are_flagged": {
         "words": 0.6561,
-        "neural": 0.8523,
-        "combined": 0.8713
+        "neural": 0.8671,
+        "combined": 0.8755
       },
       "by_kind": {
         "human": {
@@ -1247,11 +1252,11 @@
             "ai_caught_of": 94
           },
           "neural": {
-            "ai_caught": 0.5745,
+            "ai_caught": 0.5851,
             "ai_caught_of": 94
           },
           "combined": {
-            "ai_caught": 0.5213,
+            "ai_caught": 0.5532,
             "ai_caught_of": 94
           },
           "gptzero": {
@@ -1265,11 +1270,11 @@
             "ai_caught_of": 190
           },
           "neural": {
-            "ai_caught": 0.6842,
+            "ai_caught": 0.7421,
             "ai_caught_of": 190
           },
           "combined": {
-            "ai_caught": 0.6947,
+            "ai_caught": 0.7263,
             "ai_caught_of": 190
           },
           "gptzero": {
@@ -1303,11 +1308,11 @@
             "ai_caught_of": 94
           },
           "neural": {
-            "ai_caught": 0.5745,
+            "ai_caught": 0.5851,
             "ai_caught_of": 94
           },
           "combined": {
-            "ai_caught": 0.5213,
+            "ai_caught": 0.5532,
             "ai_caught_of": 94
           },
           "gptzero": {
@@ -1321,11 +1326,11 @@
             "ai_caught_of": 190
           },
           "neural": {
-            "ai_caught": 0.8579,
+            "ai_caught": 0.8947,
             "ai_caught_of": 190
           },
           "combined": {
-            "ai_caught": 0.8632,
+            "ai_caught": 0.8842,
             "ai_caught_of": 190
           },
           "gptzero": {
@@ -1361,11 +1366,11 @@
             "ai_caught_of": 190
           },
           "neural": {
-            "ai_caught": 0.8263,
+            "ai_caught": 0.8474,
             "ai_caught_of": 190
           },
           "combined": {
-            "ai_caught": 0.8316,
+            "ai_caught": 0.8421,
             "ai_caught_of": 190
           },
           "gptzero": {
@@ -1383,13 +1388,13 @@
             "human_flagged_of": 439
           },
           "neural": {
-            "ai_caught": 0.695,
+            "ai_caught": 0.76,
             "ai_caught_of": 200,
             "human_flagged": 0.0046,
             "human_flagged_of": 439
           },
           "combined": {
-            "ai_caught": 0.735,
+            "ai_caught": 0.775,
             "ai_caught_of": 200,
             "human_flagged": 0.0046,
             "human_flagged_of": 439
@@ -1401,7 +1406,7 @@
             "human_flagged_of": 40
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.735,
+            "ai_caught": 0.775,
             "ai_caught_of": 200,
             "human_flagged": 0.025,
             "human_flagged_of": 40
@@ -1417,7 +1422,7 @@
             "ai_caught_of": 200
           },
           "combined": {
-            "ai_caught": 0.815,
+            "ai_caught": 0.82,
             "ai_caught_of": 200
           },
           "gptzero": {
@@ -1433,7 +1438,7 @@
             "human_flagged_of": 75
           },
           "neural": {
-            "ai_caught": 0.8784,
+            "ai_caught": 0.8649,
             "ai_caught_of": 74,
             "human_flagged": 0.0,
             "human_flagged_of": 75
@@ -1474,29 +1479,29 @@
           "human_flagged_of": 1499
         },
         "neural": {
-          "ai_caught": 0.9933,
+          "ai_caught": 0.9953,
           "ai_caught_of": 3000,
-          "human_flagged": 0.0147,
+          "human_flagged": 0.014,
           "human_flagged_of": 1499
         },
         "combined": {
-          "ai_caught": 0.9803,
+          "ai_caught": 0.9813,
           "ai_caught_of": 3000,
-          "human_flagged": 0.016,
+          "human_flagged": 0.02,
           "human_flagged_of": 1499
         }
       },
       "roc_auc": {
         "before": 0.9981,
         "words": 0.9742,
-        "neural": 0.9989,
-        "combined": 0.9975
+        "neural": 0.9986,
+        "combined": 0.9974
       },
       "ai_caught_if_1pct_of_these_people_are_flagged": {
         "before": 0.9727,
         "words": 0.679,
-        "neural": 0.9927,
-        "combined": 0.9183
+        "neural": 0.994,
+        "combined": 0.9197
       },
       "by_kind": {
         "ai": {
@@ -1513,7 +1518,7 @@
             "ai_caught_of": 1500
           },
           "combined": {
-            "ai_caught": 0.978,
+            "ai_caught": 0.9773,
             "ai_caught_of": 1500
           }
         },
@@ -1527,11 +1532,11 @@
             "human_flagged_of": 1499
           },
           "neural": {
-            "human_flagged": 0.0147,
+            "human_flagged": 0.014,
             "human_flagged_of": 1499
           },
           "combined": {
-            "human_flagged": 0.016,
+            "human_flagged": 0.02,
             "human_flagged_of": 1499
           }
         },
@@ -1545,11 +1550,11 @@
             "ai_caught_of": 1500
           },
           "neural": {
-            "ai_caught": 0.9907,
+            "ai_caught": 0.9947,
             "ai_caught_of": 1500
           },
           "combined": {
-            "ai_caught": 0.9827,
+            "ai_caught": 0.9853,
             "ai_caught_of": 1500
           }
         }
@@ -1570,15 +1575,15 @@
           "human_flagged_of": 329
         },
         "neural": {
-          "ai_caught": 0.4113,
+          "ai_caught": 0.4352,
           "ai_caught_of": 1172,
           "human_flagged": 0.0152,
           "human_flagged_of": 329
         },
         "combined": {
-          "ai_caught": 0.471,
+          "ai_caught": 0.4915,
           "ai_caught_of": 1172,
-          "human_flagged": 0.0182,
+          "human_flagged": 0.0122,
           "human_flagged_of": 329
         },
         "gptzero": {
@@ -1588,7 +1593,7 @@
           "human_flagged_of": 73
         },
         "combined_where_gptzero": {
-          "ai_caught": 0.392,
+          "ai_caught": 0.4148,
           "ai_caught_of": 528,
           "human_flagged": 0.0274,
           "human_flagged_of": 73
@@ -1597,14 +1602,14 @@
       "roc_auc": {
         "before": 0.5293,
         "words": 0.8668,
-        "neural": 0.8697,
-        "combined": 0.8828
+        "neural": 0.8834,
+        "combined": 0.8905
       },
       "ai_caught_if_1pct_of_these_people_are_flagged": {
         "before": 0.0392,
         "words": 0.4326,
-        "neural": 0.3737,
-        "combined": 0.4403
+        "neural": 0.4181,
+        "combined": 0.4642
       },
       "by_kind": {
         "ai_paraphrase": {
@@ -1621,7 +1626,7 @@
             "ai_caught_of": 46
           },
           "combined": {
-            "ai_caught": 0.6304,
+            "ai_caught": 0.6522,
             "ai_caught_of": 46
           },
           "gptzero": {
@@ -1639,11 +1644,11 @@
             "ai_caught_of": 705
           },
           "neural": {
-            "ai_caught": 0.5574,
+            "ai_caught": 0.5858,
             "ai_caught_of": 705
           },
           "combined": {
-            "ai_caught": 0.6085,
+            "ai_caught": 0.6284,
             "ai_caught_of": 705
           },
           "gptzero": {
@@ -1651,7 +1656,7 @@
             "ai_caught_of": 196
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.6122,
+            "ai_caught": 0.6429,
             "ai_caught_of": 196
           }
         },
@@ -1669,7 +1674,7 @@
             "human_flagged_of": 329
           },
           "combined": {
-            "human_flagged": 0.0182,
+            "human_flagged": 0.0122,
             "human_flagged_of": 329
           },
           "gptzero": {
@@ -1691,11 +1696,11 @@
             "ai_caught_of": 421
           },
           "neural": {
-            "ai_caught": 0.1425,
+            "ai_caught": 0.1615,
             "ai_caught_of": 421
           },
           "combined": {
-            "ai_caught": 0.2233,
+            "ai_caught": 0.2447,
             "ai_caught_of": 421
           },
           "gptzero": {
@@ -1703,7 +1708,7 @@
             "ai_caught_of": 286
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.2028,
+            "ai_caught": 0.2203,
             "ai_caught_of": 286
           }
         }
@@ -1719,11 +1724,11 @@
             "ai_caught_of": 31
           },
           "neural": {
-            "ai_caught": 0.1935,
+            "ai_caught": 0.2258,
             "ai_caught_of": 31
           },
           "combined": {
-            "ai_caught": 0.2581,
+            "ai_caught": 0.2903,
             "ai_caught_of": 31
           },
           "gptzero": {
@@ -1797,11 +1802,11 @@
             "ai_caught_of": 23
           },
           "neural": {
-            "ai_caught": 0.2174,
+            "ai_caught": 0.2609,
             "ai_caught_of": 23
           },
           "combined": {
-            "ai_caught": 0.4783,
+            "ai_caught": 0.5217,
             "ai_caught_of": 23
           },
           "gptzero": {
@@ -1809,7 +1814,7 @@
             "ai_caught_of": 11
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.6364,
+            "ai_caught": 0.7273,
             "ai_caught_of": 11
           }
         },
@@ -1853,7 +1858,7 @@
             "ai_caught_of": 9
           },
           "combined": {
-            "ai_caught": 0.7778,
+            "ai_caught": 0.8889,
             "ai_caught_of": 9
           },
           "gptzero": {
@@ -1861,7 +1866,7 @@
             "ai_caught_of": 4
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.5,
+            "ai_caught": 0.75,
             "ai_caught_of": 4
           }
         },
@@ -1875,7 +1880,7 @@
             "ai_caught_of": 6
           },
           "neural": {
-            "ai_caught": 0.5,
+            "ai_caught": 0.6667,
             "ai_caught_of": 6
           },
           "combined": {
@@ -1927,11 +1932,11 @@
             "ai_caught_of": 34
           },
           "neural": {
-            "ai_caught": 0.2353,
+            "ai_caught": 0.2059,
             "ai_caught_of": 34
           },
           "combined": {
-            "ai_caught": 0.1765,
+            "ai_caught": 0.2647,
             "ai_caught_of": 34
           },
           "gptzero": {
@@ -1939,7 +1944,7 @@
             "ai_caught_of": 16
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.25,
+            "ai_caught": 0.3125,
             "ai_caught_of": 16
           }
         },
@@ -1957,7 +1962,7 @@
             "ai_caught_of": 21
           },
           "combined": {
-            "ai_caught": 0.4762,
+            "ai_caught": 0.5238,
             "ai_caught_of": 21
           },
           "gptzero": {
@@ -1983,7 +1988,7 @@
             "ai_caught_of": 8
           },
           "combined": {
-            "ai_caught": 0.875,
+            "ai_caught": 1.0,
             "ai_caught_of": 8
           },
           "gptzero": {
@@ -1991,7 +1996,7 @@
             "ai_caught_of": 3
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.6667,
+            "ai_caught": 1.0,
             "ai_caught_of": 3
           }
         },
@@ -2009,7 +2014,7 @@
             "ai_caught_of": 28
           },
           "combined": {
-            "ai_caught": 0.2857,
+            "ai_caught": 0.3214,
             "ai_caught_of": 28
           },
           "gptzero": {
@@ -2031,7 +2036,7 @@
             "ai_caught_of": 11
           },
           "neural": {
-            "ai_caught": 0.1818,
+            "ai_caught": 0.3636,
             "ai_caught_of": 11
           },
           "combined": {
@@ -2057,11 +2062,11 @@
             "ai_caught_of": 15
           },
           "neural": {
-            "ai_caught": 0.3333,
+            "ai_caught": 0.4,
             "ai_caught_of": 15
           },
           "combined": {
-            "ai_caught": 0.4,
+            "ai_caught": 0.4667,
             "ai_caught_of": 15
           },
           "gptzero": {
@@ -2083,11 +2088,11 @@
             "ai_caught_of": 25
           },
           "neural": {
-            "ai_caught": 0.4,
+            "ai_caught": 0.36,
             "ai_caught_of": 25
           },
           "combined": {
-            "ai_caught": 0.4,
+            "ai_caught": 0.36,
             "ai_caught_of": 25
           },
           "gptzero": {
@@ -2113,7 +2118,7 @@
             "ai_caught_of": 22
           },
           "combined": {
-            "ai_caught": 0.5,
+            "ai_caught": 0.5455,
             "ai_caught_of": 22
           },
           "gptzero": {
@@ -2135,11 +2140,11 @@
             "ai_caught_of": 32
           },
           "neural": {
-            "ai_caught": 0.375,
+            "ai_caught": 0.4062,
             "ai_caught_of": 32
           },
           "combined": {
-            "ai_caught": 0.7812,
+            "ai_caught": 0.8125,
             "ai_caught_of": 32
           },
           "gptzero": {
@@ -2191,7 +2196,7 @@
             "ai_caught_of": 13
           },
           "combined": {
-            "ai_caught": 0.4615,
+            "ai_caught": 0.5385,
             "ai_caught_of": 13
           },
           "gptzero": {
@@ -2199,7 +2204,7 @@
             "ai_caught_of": 6
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.1667,
+            "ai_caught": 0.3333,
             "ai_caught_of": 6
           }
         },
@@ -2295,7 +2300,7 @@
             "ai_caught_of": 37
           },
           "combined": {
-            "ai_caught": 0.2973,
+            "ai_caught": 0.3243,
             "ai_caught_of": 37
           },
           "gptzero": {
@@ -2303,7 +2308,7 @@
             "ai_caught_of": 17
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.1765,
+            "ai_caught": 0.2353,
             "ai_caught_of": 17
           }
         },
@@ -2317,7 +2322,7 @@
             "ai_caught_of": 18
           },
           "neural": {
-            "ai_caught": 0.1111,
+            "ai_caught": 0.1667,
             "ai_caught_of": 18
           },
           "combined": {
@@ -2343,7 +2348,7 @@
             "ai_caught_of": 26
           },
           "neural": {
-            "ai_caught": 0.4615,
+            "ai_caught": 0.5,
             "ai_caught_of": 26
           },
           "combined": {
@@ -2369,11 +2374,11 @@
             "ai_caught_of": 6
           },
           "neural": {
-            "ai_caught": 0.3333,
+            "ai_caught": 0.5,
             "ai_caught_of": 6
           },
           "combined": {
-            "ai_caught": 0.5,
+            "ai_caught": 0.8333,
             "ai_caught_of": 6
           },
           "gptzero": {
@@ -2381,7 +2386,7 @@
             "ai_caught_of": 2
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.5,
+            "ai_caught": 1.0,
             "ai_caught_of": 2
           }
         },
@@ -2395,11 +2400,11 @@
             "ai_caught_of": 24
           },
           "neural": {
-            "ai_caught": 0.2083,
+            "ai_caught": 0.375,
             "ai_caught_of": 24
           },
           "combined": {
-            "ai_caught": 0.375,
+            "ai_caught": 0.4167,
             "ai_caught_of": 24
           },
           "gptzero": {
@@ -2421,11 +2426,11 @@
             "ai_caught_of": 19
           },
           "neural": {
-            "ai_caught": 0.4737,
+            "ai_caught": 0.4211,
             "ai_caught_of": 19
           },
           "combined": {
-            "ai_caught": 0.5263,
+            "ai_caught": 0.4737,
             "ai_caught_of": 19
           },
           "gptzero": {
@@ -2433,7 +2438,7 @@
             "ai_caught_of": 7
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.4286,
+            "ai_caught": 0.2857,
             "ai_caught_of": 7
           }
         },
@@ -2447,11 +2452,11 @@
             "ai_caught_of": 24
           },
           "neural": {
-            "ai_caught": 0.2917,
+            "ai_caught": 0.375,
             "ai_caught_of": 24
           },
           "combined": {
-            "ai_caught": 0.6667,
+            "ai_caught": 0.7083,
             "ai_caught_of": 24
           },
           "gptzero": {
@@ -2473,7 +2478,7 @@
             "ai_caught_of": 14
           },
           "neural": {
-            "ai_caught": 0.5714,
+            "ai_caught": 0.6429,
             "ai_caught_of": 14
           },
           "combined": {
@@ -2499,11 +2504,11 @@
             "ai_caught_of": 13
           },
           "neural": {
-            "ai_caught": 0.2308,
+            "ai_caught": 0.1538,
             "ai_caught_of": 13
           },
           "combined": {
-            "ai_caught": 0.3846,
+            "ai_caught": 0.3077,
             "ai_caught_of": 13
           },
           "gptzero": {
@@ -2551,11 +2556,11 @@
             "ai_caught_of": 32
           },
           "neural": {
-            "ai_caught": 0.4062,
+            "ai_caught": 0.4375,
             "ai_caught_of": 32
           },
           "combined": {
-            "ai_caught": 0.5625,
+            "ai_caught": 0.5312,
             "ai_caught_of": 32
           },
           "gptzero": {
@@ -2563,7 +2568,7 @@
             "ai_caught_of": 19
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.4737,
+            "ai_caught": 0.4211,
             "ai_caught_of": 19
           }
         },
@@ -2581,7 +2586,7 @@
             "ai_caught_of": 10
           },
           "combined": {
-            "ai_caught": 0.6,
+            "ai_caught": 0.7,
             "ai_caught_of": 10
           },
           "gptzero": {
@@ -2589,7 +2594,7 @@
             "ai_caught_of": 8
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.625,
+            "ai_caught": 0.75,
             "ai_caught_of": 8
           }
         },
@@ -2603,7 +2608,7 @@
             "ai_caught_of": 24
           },
           "neural": {
-            "ai_caught": 0.7083,
+            "ai_caught": 0.75,
             "ai_caught_of": 24
           },
           "combined": {
@@ -2629,11 +2634,11 @@
             "ai_caught_of": 32
           },
           "neural": {
-            "ai_caught": 0.4062,
+            "ai_caught": 0.375,
             "ai_caught_of": 32
           },
           "combined": {
-            "ai_caught": 0.4375,
+            "ai_caught": 0.3438,
             "ai_caught_of": 32
           },
           "gptzero": {
@@ -2641,7 +2646,7 @@
             "ai_caught_of": 9
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.2222,
+            "ai_caught": 0.1111,
             "ai_caught_of": 9
           }
         },
@@ -2693,7 +2698,7 @@
             "ai_caught_of": 23
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.1304,
+            "ai_caught": 0.1739,
             "ai_caught_of": 23
           }
         },
@@ -2707,11 +2712,11 @@
             "ai_caught_of": 21
           },
           "neural": {
-            "ai_caught": 0.381,
+            "ai_caught": 0.4286,
             "ai_caught_of": 21
           },
           "combined": {
-            "ai_caught": 0.4286,
+            "ai_caught": 0.4762,
             "ai_caught_of": 21
           },
           "gptzero": {
@@ -2759,11 +2764,11 @@
             "ai_caught_of": 7
           },
           "neural": {
-            "ai_caught": 0.5714,
+            "ai_caught": 0.7143,
             "ai_caught_of": 7
           },
           "combined": {
-            "ai_caught": 0.7143,
+            "ai_caught": 0.8571,
             "ai_caught_of": 7
           },
           "gptzero": {
@@ -2771,7 +2776,7 @@
             "ai_caught_of": 4
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.5,
+            "ai_caught": 0.75,
             "ai_caught_of": 4
           }
         },
@@ -2785,11 +2790,11 @@
             "ai_caught_of": 20
           },
           "neural": {
-            "ai_caught": 0.85,
+            "ai_caught": 0.9,
             "ai_caught_of": 20
           },
           "combined": {
-            "ai_caught": 0.75,
+            "ai_caught": 0.8,
             "ai_caught_of": 20
           },
           "gptzero": {
@@ -2797,7 +2802,7 @@
             "ai_caught_of": 8
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.375,
+            "ai_caught": 0.5,
             "ai_caught_of": 8
           }
         },
@@ -2841,7 +2846,7 @@
             "ai_caught_of": 26
           },
           "combined": {
-            "ai_caught": 0.4231,
+            "ai_caught": 0.4615,
             "ai_caught_of": 26
           },
           "gptzero": {
@@ -2863,7 +2868,7 @@
             "ai_caught_of": 27
           },
           "neural": {
-            "ai_caught": 0.5556,
+            "ai_caught": 0.5185,
             "ai_caught_of": 27
           },
           "combined": {
@@ -2889,11 +2894,11 @@
             "ai_caught_of": 20
           },
           "neural": {
-            "ai_caught": 0.65,
+            "ai_caught": 0.75,
             "ai_caught_of": 20
           },
           "combined": {
-            "ai_caught": 0.65,
+            "ai_caught": 0.7,
             "ai_caught_of": 20
           },
           "gptzero": {
@@ -2901,7 +2906,7 @@
             "ai_caught_of": 6
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.5,
+            "ai_caught": 0.6667,
             "ai_caught_of": 6
           }
         },
@@ -3011,11 +3016,11 @@
             "ai_caught_of": 23
           },
           "neural": {
-            "ai_caught": 0.3043,
+            "ai_caught": 0.3913,
             "ai_caught_of": 23
           },
           "combined": {
-            "ai_caught": 0.3478,
+            "ai_caught": 0.3913,
             "ai_caught_of": 23
           },
           "gptzero": {
@@ -3041,7 +3046,7 @@
             "human_flagged_of": 329
           },
           "combined": {
-            "human_flagged": 0.0182,
+            "human_flagged": 0.0122,
             "human_flagged_of": 329
           },
           "gptzero": {
@@ -3107,7 +3112,7 @@
             "ai_caught_of": 9
           },
           "neural": {
-            "ai_caught": 0.7778,
+            "ai_caught": 0.8889,
             "ai_caught_of": 9
           },
           "combined": {
@@ -3133,7 +3138,7 @@
             "ai_caught_of": 11
           },
           "neural": {
-            "ai_caught": 0.2727,
+            "ai_caught": 0.1818,
             "ai_caught_of": 11
           },
           "combined": {
@@ -3215,7 +3220,7 @@
             "ai_caught_of": 10
           },
           "combined": {
-            "ai_caught": 0.6,
+            "ai_caught": 0.7,
             "ai_caught_of": 10
           },
           "gptzero": {
@@ -3341,11 +3346,11 @@
             "ai_caught_of": 12
           },
           "neural": {
-            "ai_caught": 0.3333,
+            "ai_caught": 0.5,
             "ai_caught_of": 12
           },
           "combined": {
-            "ai_caught": 0.4167,
+            "ai_caught": 0.5,
             "ai_caught_of": 12
           },
           "gptzero": {
@@ -3367,11 +3372,11 @@
             "ai_caught_of": 5
           },
           "neural": {
-            "ai_caught": 0.0,
+            "ai_caught": 0.2,
             "ai_caught_of": 5
           },
           "combined": {
-            "ai_caught": 0.0,
+            "ai_caught": 0.4,
             "ai_caught_of": 5
           },
           "gptzero": {
@@ -3379,7 +3384,7 @@
             "ai_caught_of": 1
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.0,
+            "ai_caught": 1.0,
             "ai_caught_of": 1
           }
         },
@@ -3393,11 +3398,11 @@
             "ai_caught_of": 19
           },
           "neural": {
-            "ai_caught": 0.7895,
+            "ai_caught": 0.8947,
             "ai_caught_of": 19
           },
           "combined": {
-            "ai_caught": 0.8421,
+            "ai_caught": 0.8947,
             "ai_caught_of": 19
           },
           "gptzero": {
@@ -3423,7 +3428,7 @@
             "ai_caught_of": 16
           },
           "combined": {
-            "ai_caught": 0.75,
+            "ai_caught": 0.6875,
             "ai_caught_of": 16
           },
           "gptzero": {
@@ -3445,11 +3450,11 @@
             "ai_caught_of": 30
           },
           "neural": {
-            "ai_caught": 0.4,
+            "ai_caught": 0.5,
             "ai_caught_of": 30
           },
           "combined": {
-            "ai_caught": 0.4,
+            "ai_caught": 0.4667,
             "ai_caught_of": 30
           },
           "gptzero": {
@@ -3457,7 +3462,7 @@
             "ai_caught_of": 22
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.4091,
+            "ai_caught": 0.5,
             "ai_caught_of": 22
           }
         }
@@ -3477,7 +3482,7 @@
             "ai_caught_of": 46
           },
           "combined": {
-            "ai_caught": 0.6304,
+            "ai_caught": 0.6522,
             "ai_caught_of": 46
           },
           "gptzero": {
@@ -3495,11 +3500,11 @@
             "ai_caught_of": 705
           },
           "neural": {
-            "ai_caught": 0.5574,
+            "ai_caught": 0.5858,
             "ai_caught_of": 705
           },
           "combined": {
-            "ai_caught": 0.6085,
+            "ai_caught": 0.6284,
             "ai_caught_of": 705
           },
           "gptzero": {
@@ -3507,7 +3512,7 @@
             "ai_caught_of": 196
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.6122,
+            "ai_caught": 0.6429,
             "ai_caught_of": 196
           }
         },
@@ -3551,7 +3556,7 @@
             "human_flagged_of": 50
           },
           "combined": {
-            "human_flagged": 0.08,
+            "human_flagged": 0.04,
             "human_flagged_of": 50
           },
           "gptzero": {
@@ -3625,7 +3630,7 @@
             "human_flagged_of": 15
           },
           "neural": {
-            "human_flagged": 0.0,
+            "human_flagged": 0.0667,
             "human_flagged_of": 15
           },
           "combined": {
@@ -3651,7 +3656,7 @@
             "human_flagged_of": 85
           },
           "neural": {
-            "human_flagged": 0.0118,
+            "human_flagged": 0.0,
             "human_flagged_of": 85
           },
           "combined": {
@@ -3677,7 +3682,7 @@
             "ai_caught_of": 80
           },
           "neural": {
-            "ai_caught": 0.1,
+            "ai_caught": 0.125,
             "ai_caught_of": 80
           },
           "combined": {
@@ -3703,11 +3708,11 @@
             "ai_caught_of": 60
           },
           "neural": {
-            "ai_caught": 0.2,
+            "ai_caught": 0.2333,
             "ai_caught_of": 60
           },
           "combined": {
-            "ai_caught": 0.2167,
+            "ai_caught": 0.2667,
             "ai_caught_of": 60
           },
           "gptzero": {
@@ -3715,7 +3720,7 @@
             "ai_caught_of": 48
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.2292,
+            "ai_caught": 0.2917,
             "ai_caught_of": 48
           }
         },
@@ -3729,11 +3734,11 @@
             "ai_caught_of": 100
           },
           "neural": {
-            "ai_caught": 0.29,
+            "ai_caught": 0.33,
             "ai_caught_of": 100
           },
           "combined": {
-            "ai_caught": 0.62,
+            "ai_caught": 0.66,
             "ai_caught_of": 100
           },
           "gptzero": {
@@ -3741,7 +3746,7 @@
             "ai_caught_of": 49
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.6735,
+            "ai_caught": 0.6939,
             "ai_caught_of": 49
           }
         },
@@ -3777,11 +3782,11 @@
             "ai_caught_of": 60
           },
           "neural": {
-            "ai_caught": 0.0333,
+            "ai_caught": 0.0167,
             "ai_caught_of": 60
           },
           "combined": {
-            "ai_caught": 0.0333,
+            "ai_caught": 0.0167,
             "ai_caught_of": 60
           },
           "gptzero": {
@@ -3807,7 +3812,7 @@
             "ai_caught_of": 60
           },
           "combined": {
-            "ai_caught": 0.0833,
+            "ai_caught": 0.1167,
             "ai_caught_of": 60
           },
           "gptzero": {
@@ -3815,7 +3820,7 @@
             "ai_caught_of": 48
           },
           "combined_where_gptzero": {
-            "ai_caught": 0.0833,
+            "ai_caught": 0.1042,
             "ai_caught_of": 48
           }
         },
@@ -3829,11 +3834,11 @@
             "ai_caught_of": 60
           },
           "neural": {
-            "ai_caught": 0.0333,
+            "ai_caught": 0.05,
             "ai_caught_of": 60
           },
           "combined": {
-            "ai_caught": 0.0833,
+            "ai_caught": 0.1,
             "ai_caught_of": 60
           },
           "gptzero": {
@@ -3853,37 +3858,37 @@
       "articles": {
         "ai_caught": 1.0,
         "ai_caught_of": 150,
-        "human_flagged": 0.0667,
+        "human_flagged": 0.0533,
         "human_flagged_of": 150
       },
       "chicago": {
-        "ai_caught": 0.9943,
+        "ai_caught": 0.9937,
         "ai_caught_of": 7940,
-        "human_flagged": 0.0051,
+        "human_flagged": 0.003,
         "human_flagged_of": 1977
       },
       "epoch": {
-        "ai_caught": 0.9158,
+        "ai_caught": 0.9259,
         "ai_caught_of": 594,
-        "human_flagged": 0.0202,
+        "human_flagged": 0.0182,
         "human_flagged_of": 495
       },
       "essays": {
-        "ai_caught": 0.8544,
+        "ai_caught": 0.8713,
         "ai_caught_of": 474,
-        "human_flagged": 0.0097,
+        "human_flagged": 0.0078,
         "human_flagged_of": 514
       },
       "hc3": {
         "ai_caught": 0.9947,
         "ai_caught_of": 3000,
-        "human_flagged": 0.0287,
+        "human_flagged": 0.0294,
         "human_flagged_of": 1499
       },
       "september": {
-        "ai_caught": 0.5444,
+        "ai_caught": 0.5657,
         "ai_caught_of": 1172,
-        "human_flagged": 0.0365,
+        "human_flagged": 0.0274,
         "human_flagged_of": 329
       }
     },
@@ -3891,7 +3896,7 @@
       "articles": {
         "ai_caught": 1.0,
         "ai_caught_of": 150,
-        "human_flagged": 0.0267,
+        "human_flagged": 0.02,
         "human_flagged_of": 150
       },
       "chicago": {
@@ -3901,27 +3906,27 @@
         "human_flagged_of": 1977
       },
       "epoch": {
-        "ai_caught": 0.8906,
+        "ai_caught": 0.8956,
         "ai_caught_of": 594,
-        "human_flagged": 0.0101,
+        "human_flagged": 0.0061,
         "human_flagged_of": 495
       },
       "essays": {
-        "ai_caught": 0.7827,
+        "ai_caught": 0.8017,
         "ai_caught_of": 474,
         "human_flagged": 0.0039,
         "human_flagged_of": 514
       },
       "hc3": {
-        "ai_caught": 0.9803,
+        "ai_caught": 0.9813,
         "ai_caught_of": 3000,
-        "human_flagged": 0.016,
+        "human_flagged": 0.02,
         "human_flagged_of": 1499
       },
       "september": {
-        "ai_caught": 0.471,
+        "ai_caught": 0.4915,
         "ai_caught_of": 1172,
-        "human_flagged": 0.0182,
+        "human_flagged": 0.0122,
         "human_flagged_of": 329
       }
     },
@@ -3933,31 +3938,31 @@
         "human_flagged_of": 150
       },
       "chicago": {
-        "ai_caught": 0.9838,
+        "ai_caught": 0.9845,
         "ai_caught_of": 7940,
         "human_flagged": 0.0005,
         "human_flagged_of": 1977
       },
       "epoch": {
-        "ai_caught": 0.8485,
+        "ai_caught": 0.8586,
         "ai_caught_of": 594,
         "human_flagged": 0.002,
         "human_flagged_of": 495
       },
       "essays": {
-        "ai_caught": 0.7173,
+        "ai_caught": 0.7447,
         "ai_caught_of": 474,
         "human_flagged": 0.0039,
         "human_flagged_of": 514
       },
       "hc3": {
-        "ai_caught": 0.9327,
+        "ai_caught": 0.944,
         "ai_caught_of": 3000,
-        "human_flagged": 0.0107,
+        "human_flagged": 0.012,
         "human_flagged_of": 1499
       },
       "september": {
-        "ai_caught": 0.4078,
+        "ai_caught": 0.43,
         "ai_caught_of": 1172,
         "human_flagged": 0.003,
         "human_flagged_of": 329
@@ -3971,31 +3976,31 @@
         "human_flagged_of": 150
       },
       "chicago": {
-        "ai_caught": 0.9645,
+        "ai_caught": 0.9612,
         "ai_caught_of": 7940,
         "human_flagged": 0.0,
         "human_flagged_of": 1977
       },
       "epoch": {
-        "ai_caught": 0.7896,
+        "ai_caught": 0.7963,
         "ai_caught_of": 594,
         "human_flagged": 0.0,
         "human_flagged_of": 495
       },
       "essays": {
-        "ai_caught": 0.5992,
+        "ai_caught": 0.6076,
         "ai_caught_of": 474,
         "human_flagged": 0.0,
         "human_flagged_of": 514
       },
       "hc3": {
-        "ai_caught": 0.8133,
+        "ai_caught": 0.796,
         "ai_caught_of": 3000,
-        "human_flagged": 0.0047,
+        "human_flagged": 0.0033,
         "human_flagged_of": 1499
       },
       "september": {
-        "ai_caught": 0.3242,
+        "ai_caught": 0.3191,
         "ai_caught_of": 1172,
         "human_flagged": 0.0,
         "human_flagged_of": 329

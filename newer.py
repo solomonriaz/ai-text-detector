@@ -3,9 +3,11 @@
     python scripts/download.py && python scripts/download_ghostbuster.py
     python experiment.py                    # for the paraphrases it caches
     python scripts/download_newer.py
-    for part in words electra roberta deberta; do
-        python newer.py train $part && python newer.py score $part
+    for part in words electra roberta deberta; do python newer.py train $part; done
+    for part in electra roberta deberta; do
+        python newer.py again $part 0 && python newer.py again $part 1 && python newer.py average $part
     done
+    for part in words electra roberta deberta; do python newer.py score $part; done
     python newer.py score before
     python newer.py test
     python newer.py check FILE              # what the trained detector says of a text
@@ -50,6 +52,10 @@ FALSE_POSITIVES = 0.005
 NEURAL = {"electra": ("google/electra-base-discriminator", 2e-5, 50_000),
           "roberta": ("FacebookAI/roberta-base", 2e-5, 50_000),
           "deberta": ("microsoft/deberta-v3-small", 4e-5, 80_000)}
+# Then a second round. Two copies of each go on from there, on excerpts of their own with the kinds
+# of writing it got wrong drawn twice as often, and the weights of the two are averaged.
+AGAIN, AGAIN_RATE, COPIES = {"electra": 45_000, "roberta": 45_000, "deberta": 72_000}, 1.5e-5, 2
+WEAK = {"acad", "arxiv", "arxiv-preprints", "plos", "pmc", "openstax", "blog", "personal-blog", "fic", "wp", "essay", "fiction"}
 PARTS = ("words", *NEURAL)
 DETECTORS = ("before", "words", "neural", "combined")
 # How often each source is drawn in training: people first, then AI, half of the excerpts each.
@@ -108,6 +114,34 @@ def learn(part: str, d: pd.DataFrame, p: np.ndarray, folder: pathlib.Path, more:
         if more:
             base, (excerpts, learning_rate) = MODELS / part, more
         Neural(device(), base).fit(texts, y, rng.choice(len(d), excerpts, p=p), learning_rate, rng).save(folder / part)
+
+
+def again(part: str, copy: int) -> None:
+    """The second round for one copy of a neural model."""
+    from experiment import device
+    from src.neural import Neural
+    d = pd.read_parquet(DATA / "train.parquet")
+    d = d[d.part == "train"].reset_index(drop=True)
+    p = draw_weights(d) * np.where(d.kind.isin(WEAK) | (d.source == "hc3_para"), 2.0, 1.0)
+    for label in (0, 1):
+        p[d.label == label] /= 2 * p[d.label == label].sum()
+    rng = np.random.default_rng(1000 + 10 * PARTS.index(part) + copy)
+    torch.manual_seed(1000 + copy)
+    order = rng.choice(len(d), AGAIN[part], p=p)
+    Neural(device(), MODELS / part).fit(d.text.to_numpy(), d.label.to_numpy(), order, AGAIN_RATE, rng).save(
+        MODELS / "copies" / f"{part}-{copy}")
+
+
+def average(part: str) -> None:
+    """Put the average of the copies in the place of the model they started from."""
+    from src.neural import Neural
+    first, *others = (Neural("cpu", MODELS / "copies" / f"{part}-{n}") for n in range(COPIES))
+    others = [m.model.state_dict() for m in others]
+    with torch.no_grad():
+        for name, value in first.model.state_dict().items():
+            if value.is_floating_point():
+                value.copy_((value + sum(o[name] for o in others)) / COPIES)
+    first.save(MODELS / part)
 
 
 def held_out() -> pd.DataFrame:
@@ -221,6 +255,7 @@ def test(folder: pathlib.Path = MODELS, report: str = "metrics_newer.json") -> N
     pool = pool[pool.part == "train"]
     results = {"setup": {"training_texts": len(pool), "ai_models": int(pool[pool.label == 1].model.nunique()),
                          "word_excerpts": WORD_EXCERPTS, "neural_excerpts": {base: n for base, _, n in NEURAL.values()},
+                         "second_round_excerpts": {NEURAL[part][0]: COPIES * n for part, n in AGAIN.items()},
                          "layer": dict(zip(columns, layer[-1].coef_[0].round(3).tolist())),
                          "false_positives_aimed_at": FALSE_POSITIVES},
                "familiar": {str(k): table(g) for k, g in d[d.part == "check"].drop(columns="gptzero").groupby("source")},
@@ -247,6 +282,10 @@ if __name__ == "__main__":
     match sys.argv[1:]:
         case ["train", part] if part in PARTS:
             train(part)
+        case ["again", part, copy] if part in NEURAL and copy.isdigit() and int(copy) < COPIES:
+            again(part, int(copy))
+        case ["average", part] if part in NEURAL:
+            average(part)
         case ["score", part] if part in ("before", *PARTS):
             score(part)
         case ["test"]:
