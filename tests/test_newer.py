@@ -37,10 +37,10 @@ def test_shared_wording_finds_copies_only():
 
 
 def test_hc3_split_has_no_question_twice():
-    rows = [{"human_answers": [f"h{i:06d}" * 40], "chatgpt_answers": [f"c{i:06d}" * 40]} for i in range(8100)]
+    rows = [{"human_answers": [f"h{i:06d}" * 40], "chatgpt_answers": [f"c{i:06d}" * 40]} for i in range(9100)]
     *parts, used = experiment.split(rows)
     answers = [a for human, ai in parts for a in human + ai]
-    assert used == 8000 and len(set(answers)) == len(answers) == 16000
+    assert used == 8000 and len(set(answers)) == len(answers) == 18000
 
 
 def test_windows_cover_the_text_evenly():

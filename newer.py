@@ -188,6 +188,17 @@ def compare(d: pd.DataFrame) -> dict:
     return out
 
 
+def trade_off(d: pd.DataFrame, column: str = "combined_score") -> dict:
+    """What a stricter limit than FALSE_POSITIVES would do on the tests. Looked at afterwards, not chosen by."""
+    people = d[(d.part == "validation") & (d.label == 0)]
+    out = {}
+    for rate in (0.01, 0.005, 0.003, 0.001):
+        over = d[column] > threshold_at(people.label.to_numpy(), people[column].to_numpy(), rate)
+        out[f"{rate:.1%}"] = {str(k): rates(over[g.index][g.label == 1], over[g.index][g.label == 0])
+                              for k, g in d[d.part == "test"].groupby("set")}
+    return out
+
+
 def test(folder: pathlib.Path = MODELS, report: str = "metrics_newer.json") -> None:
     d = held_out()
     found = {part: np.load((MODELS if part == "before" else folder) / f"{part}_scores.npy") for part in ("before", *PARTS)}
@@ -213,7 +224,8 @@ def test(folder: pathlib.Path = MODELS, report: str = "metrics_newer.json") -> N
                          "layer": dict(zip(columns, layer[-1].coef_[0].round(3).tolist())),
                          "false_positives_aimed_at": FALSE_POSITIVES},
                "familiar": {str(k): table(g) for k, g in d[d.part == "check"].drop(columns="gptzero").groupby("source")},
-               "tests": {str(k): compare(g) for k, g in d[d.part == "test"].groupby("set")}}
+               "tests": {str(k): compare(g) for k, g in d[d.part == "test"].groupby("set")},
+               "stricter_limits": trade_off(d)}
     (ROOT / report).write_text(json.dumps(results, indent=2) + "\n")
     d.drop(columns="text").to_parquet(folder / "scores.parquet")
     print(json.dumps({k: v["all"] for k, v in results["tests"].items()}, indent=2))

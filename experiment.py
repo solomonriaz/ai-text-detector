@@ -60,8 +60,8 @@ def cached(name: str, texts: list[str], fn) -> list[str]:
 
 
 def split(rows: list[dict]):
-    """Train, validation, test and extra (human answers, ChatGPT answers), and the number of
-    questions used. Split by question: no question is in two sets."""
+    """Train, validation, test, extra and the attacker's (human answers, ChatGPT answers), and
+    where the attacker's questions start. Split by question: no question is in two sets."""
     order = np.random.default_rng(SEED).permutation(len(rows))
 
     def take(n_each, start):
@@ -78,11 +78,12 @@ def split(rows: list[dict]):
                     ai.append(c[0][:MAX_CHARS])
         return human, ai, i
 
-    parts, pos = [], 0
-    for n_each in (N_TRAIN, N_VAL, N_TEST, N_ADV):  # the last: extra ChatGPT answers for adversarial training
+    parts, used, pos = [], 0, 0
+    for n_each in (N_TRAIN, N_VAL, N_TEST, N_ADV, N_ATTACKER):  # N_ADV: ChatGPT answers for adversarial training
+        used = pos
         human, ai, pos = take(n_each, pos)
         parts.append((human, ai))
-    return *parts, pos
+    return *parts, used
 
 
 def main() -> None:
@@ -90,7 +91,7 @@ def main() -> None:
     np.random.seed(SEED)
     torch.manual_seed(SEED)
     rows = [json.loads(l) for l in (ROOT / "data" / "hc3_all.jsonl").open()]
-    (tr_h, tr_a), (va_h, va_a), (te_h, te_a), (_, adv_a), pos = split(rows)
+    (tr_h, tr_a), (va_h, va_a), (te_h, te_a), (_, adv_a), (at_h, at_a), pos = split(rows)
     y_tr = np.r_[np.zeros(len(tr_h)), np.ones(len(tr_a))]
     y_va = np.r_[np.zeros(len(va_h)), np.ones(len(va_a))]
     y_te = np.r_[np.zeros(len(te_h)), np.ones(len(te_a))]
@@ -185,7 +186,6 @@ def main() -> None:
     from src.humanize import Humanizer, Synonyms, WordSwapper
     some = te_a_c[:N_ATTACKED]
     ways = cached("test_ai_alternatives", some, lambda t: para.alternatives(t, N_WAYS))
-    at_h, at_a, _ = take(N_ATTACKER, pos)
     held = N_ATTACKER // 4  # the attacker's own human texts, to see where human scores lie
     at, y_at = [clean(t) for t in at_h[held:] + at_a[held:]], np.repeat([0, 1], N_ATTACKER - held)
     own = Combined().fit(at, scorer.features(at), y_at, np.tile(np.arange(N_ATTACKER - held), 2))
