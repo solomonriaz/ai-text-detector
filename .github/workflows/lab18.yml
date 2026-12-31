@@ -6,7 +6,14 @@ on:
 permissions: {contents: read, actions: read}
 env: {DNNL_DEFAULT_FPMATH_MODE: BF16, HF_HUB_OFFLINE: "1"}
 jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - run: until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52983178431 --jq .status)" = completed ]; do sleep 120; done
   score:
+    needs: wait
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 240
     strategy:
