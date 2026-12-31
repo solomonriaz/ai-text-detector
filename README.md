@@ -189,10 +189,11 @@ with paraphrases from T5 on HC3, and has no result yet.
 ## Newer AIs, next to GPTZero
 
 Everything above learned from early ChatGPT, GPT-3.5 and an early Claude,
-and it shows: the best detector of `experiment.py` catches 4% of a 2026
-test. `newer.py` trains a new one on 224,000 texts by 100 AIs and many
-kinds of human writers (`scripts/download_newer.py` lists the sources). One
-small logistic layer joins two parts:
+and it shows: on a 2026 test the last detector of `experiment.py` catches
+4%, and the combined one of `generalize.py` 11%. `newer.py` trains a new one
+on 224,000 texts by 100 AIs and many kinds of human writers
+(`scripts/download_newer.py` lists the sources). One small logistic layer
+joins two parts:
 
 - **Words:** a hashed version of the word model above, trained on four
   million excerpts.
@@ -277,6 +278,60 @@ What to keep in mind:
   people's texts cut in mid-sentence. `plain` and `whole` in `src/text.py`
   remove what an audit found, for both sides.
 
+### Attacked by the humanizer
+
+`python redteam_newer.py` turns the humanizer above against this detector.
+Two groups of AI texts are rewritten, none of them trained on: the 48 GPT-3.5
+texts from before, with a large language model's rewrites, and 100 texts by
+AIs of 2025 and 2026, with rewrites by a small open model
+(Qwen2.5-1.5B-Instruct, `src/rewrite.py`). The attacker runs the detector
+itself, as anyone can with a public repository. *After* is the detector with
+extra training on the small model's rewrites of other AI texts: 2,994 of
+them, of which 127 had got past it. The share that gets past, from
+`metrics_redteam_newer.json`:
+
+| Rewrites from | Attack | Before | After |
+|---|---|---:|---:|
+| a large model (48 texts) | none | 0% | 0% |
+| | one relaxed rewrite, no detector used | 23% | 17% |
+| | open | **69%** | 31% |
+| | open, against the detector after training | 46% | **75%** |
+| a small model (100 texts) | none | 1% | 2% |
+| | one relaxed rewrite, no detector used | 2% | 3% |
+| | open | **25%** | 3% |
+| | open, against the detector after training | 17% | **11%** |
+
+- **Harder to beat than the last one.** The same open attack got 94% of the
+  48 texts past the combined detector of `generalize.py`. One relaxed rewrite
+  by itself got past that one 90% of the time, and gets past this one 23%.
+- **The extra training only holds against weak rewrites.** With the small
+  model's, the open attack falls from 25% to 3%, and is back at 11% once the
+  attacker adapts. With good ones it falls from 69% to 31%, and is back at
+  75%: no better than before.
+- **Good rewrites read well, the small model's don't.** An AI reader compared
+  60 rewrites from the two open attacks with their originals, in random order
+  and without being told which was which. With the large model's rewrites, 23
+  of 25 kept the meaning and scored 4.1 of 5 for readability. With the small
+  model's, 2 of 35 did, and scored 2.9. It mixes up terms, names and who is
+  speaking. The originals scored 4.8.
+- **It changes little elsewhere.** Of the 2,695 people with a GPTZero
+  verdict, the detector flags 34 before and after:
+
+| Test | AI caught: before | After | People flagged: before | After |
+|---|---:|---:|---:|---:|
+| Epoch AI, July 2026 | 91.6% | 91.1% | 2.0% | 2.2% |
+| Chicago, 2025 | 99.4% | 99.5% | 0.5% | 0.5% |
+| Magazine articles, 2025 | 100.0% | 100.0% | 6.7% | 7.3% |
+| WasItAIGenerated, straight from AIs | 68.9% | 68.7% | 3.6% | 3.0% |
+| The same, commercial humanizers | 28.0% | 27.6% | | |
+| HC3, 2022, paraphrases included | 99.5% | 99.2% | 2.9% | 2.7% |
+
+So it is a defence against this humanizer with this small model, and not
+against others: commercial ones get past as often as before. The groups are
+small and the numbers rough: 69% could be anywhere from 54% to 81%, and 75%
+from 60% to 86%. The humanizer is only ever run against this repository's own
+detectors.
+
 ## Run it
 
 ```bash
@@ -295,6 +350,7 @@ python redteam.py            # hours on a CPU: 1,400 texts attacked
 `newer.py` takes about 20 hours on four processor cores. The "newer AIs"
 workflow spreads it over free GitHub runners, and the commands are at the top
 of the file. Once trained, `python newer.py check FILE` scores a text.
+`redteam_newer.py` takes about 17 more, and has a workflow of its own.
 
 ## Limitations
 
@@ -303,7 +359,7 @@ of the file. Once trained, `python newer.py check FILE` scores a text.
   (another model, human editing, mixed rewrites) would very likely get
   through more often. This shows that adversarial training works against
   a known attack, not that it works against every attack.
-- **2022 and 2023 models only**, for everything but `newer.py`. HC3 answers
+- **2022 and 2023 models only**, for everything but the two newer scripts. HC3 answers
   come from early ChatGPT, and Ghostbuster's from GPT-3.5 and an early
   Claude.
 - **English texts of 200–1,500 characters.** Short texts are much harder

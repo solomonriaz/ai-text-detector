@@ -1,0 +1,3567 @@
+{
+  "setup": {
+    "training_texts": 223737,
+    "ai_models": 100,
+    "word_excerpts": 4000000,
+    "neural_excerpts": {
+      "google/electra-base-discriminator": 50000,
+      "FacebookAI/roberta-base": 50000,
+      "microsoft/deberta-v3-small": 80000
+    },
+    "layer": {
+      "words_score": 4.525,
+      "neural_score": 3.779
+    },
+    "false_positives_aimed_at": 0.01
+  },
+  "familiar": {
+    "chat": {
+      "before": {
+        "ai_caught": 0.2433,
+        "ai_caught_of": 300
+      },
+      "words": {
+        "ai_caught": 0.9733,
+        "ai_caught_of": 300
+      },
+      "neural": {
+        "ai_caught": 0.97,
+        "ai_caught_of": 300
+      },
+      "combined": {
+        "ai_caught": 0.9833,
+        "ai_caught_of": 300
+      }
+    },
+    "continued": {
+      "before": {
+        "ai_caught": 0.2667,
+        "ai_caught_of": 300,
+        "human_flagged": 0.0067,
+        "human_flagged_of": 300
+      },
+      "words": {
+        "ai_caught": 0.9767,
+        "ai_caught_of": 300,
+        "human_flagged": 0.0,
+        "human_flagged_of": 300
+      },
+      "neural": {
+        "ai_caught": 0.9567,
+        "ai_caught_of": 300,
+        "human_flagged": 0.0,
+        "human_flagged_of": 300
+      },
+      "combined": {
+        "ai_caught": 0.9933,
+        "ai_caught_of": 300,
+        "human_flagged": 0.0,
+        "human_flagged_of": 300
+      }
+    },
+    "ghostbuster": {
+      "before": {
+        "ai_caught": 0.6,
+        "ai_caught_of": 300,
+        "human_flagged": 0.1475,
+        "human_flagged_of": 122
+      },
+      "words": {
+        "ai_caught": 0.9667,
+        "ai_caught_of": 300,
+        "human_flagged": 0.0164,
+        "human_flagged_of": 122
+      },
+      "neural": {
+        "ai_caught": 0.9833,
+        "ai_caught_of": 300,
+        "human_flagged": 0.0,
+        "human_flagged_of": 122
+      },
+      "combined": {
+        "ai_caught": 0.9967,
+        "ai_caught_of": 300,
+        "human_flagged": 0.0082,
+        "human_flagged_of": 122
+      }
+    },
+    "news": {
+      "before": {
+        "human_flagged": 0.0207,
+        "human_flagged_of": 145
+      },
+      "words": {
+        "human_flagged": 0.0,
+        "human_flagged_of": 145
+      },
+      "neural": {
+        "human_flagged": 0.0,
+        "human_flagged_of": 145
+      },
+      "combined": {
+        "human_flagged": 0.0,
+        "human_flagged_of": 145
+      }
+    },
+    "paired": {
+      "before": {
+        "ai_caught": 0.1,
+        "ai_caught_of": 300,
+        "human_flagged": 0.0567,
+        "human_flagged_of": 300
+      },
+      "words": {
+        "ai_caught": 0.9733,
+        "ai_caught_of": 300,
+        "human_flagged": 0.0233,
+        "human_flagged_of": 300
+      },
+      "neural": {
+        "ai_caught": 0.9967,
+        "ai_caught_of": 300,
+        "human_flagged": 0.0133,
+        "human_flagged_of": 300
+      },
+      "combined": {
+        "ai_caught": 0.9967,
+        "ai_caught_of": 300,
+        "human_flagged": 0.02,
+        "human_flagged_of": 300
+      }
+    },
+    "reddit_stories": {
+      "before": {
+        "human_flagged": 0.0,
+        "human_flagged_of": 300
+      },
+      "words": {
+        "human_flagged": 0.0167,
+        "human_flagged_of": 300
+      },
+      "neural": {
+        "human_flagged": 0.0067,
+        "human_flagged_of": 300
+      },
+      "combined": {
+        "human_flagged": 0.0067,
+        "human_flagged_of": 300
+      }
+    },
+    "stories": {
+      "before": {
+        "ai_caught": 0.0,
+        "ai_caught_of": 300
+      },
+      "words": {
+        "ai_caught": 1.0,
+        "ai_caught_of": 300
+      },
+      "neural": {
+        "ai_caught": 1.0,
+        "ai_caught_of": 300
+      },
+      "combined": {
+        "ai_caught": 1.0,
+        "ai_caught_of": 300
+      }
+    },
+    "web": {
+      "before": {
+        "human_flagged": 0.04,
+        "human_flagged_of": 300
+      },
+      "words": {
+        "human_flagged": 0.0067,
+        "human_flagged_of": 300
+      },
+      "neural": {
+        "human_flagged": 0.01,
+        "human_flagged_of": 300
+      },
+      "combined": {
+        "human_flagged": 0.0067,
+        "human_flagged_of": 300
+      }
+    }
+  },
+  "tests": {
+    "articles": {
+      "all": {
+        "before": {
+          "ai_caught": 0.4133,
+          "ai_caught_of": 150,
+          "human_flagged": 0.02,
+          "human_flagged_of": 150
+        },
+        "words": {
+          "ai_caught": 1.0,
+          "ai_caught_of": 150,
+          "human_flagged": 0.04,
+          "human_flagged_of": 150
+        },
+        "neural": {
+          "ai_caught": 1.0,
+          "ai_caught_of": 150,
+          "human_flagged": 0.02,
+          "human_flagged_of": 150
+        },
+        "combined": {
+          "ai_caught": 1.0,
+          "ai_caught_of": 150,
+          "human_flagged": 0.0733,
+          "human_flagged_of": 150
+        },
+        "gptzero": {
+          "ai_caught": 0.84,
+          "ai_caught_of": 150,
+          "human_flagged": 0.0067,
+          "human_flagged_of": 150
+        }
+      },
+      "roc_auc": {
+        "before": 0.7861,
+        "words": 0.9948,
+        "neural": 1.0,
+        "combined": 0.9989
+      },
+      "ai_caught_if_1pct_of_these_people_are_flagged": {
+        "before": 0.3267,
+        "words": 0.96,
+        "neural": 1.0,
+        "combined": 1.0
+      },
+      "by_kind": {
+        "claude": {
+          "before": {
+            "ai_caught": 0.4333,
+            "ai_caught_of": 30
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "gptzero": {
+            "ai_caught": 0.9667,
+            "ai_caught_of": 30
+          }
+        },
+        "gpt-4o": {
+          "before": {
+            "ai_caught": 0.9,
+            "ai_caught_of": 30
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          }
+        },
+        "human": {
+          "before": {
+            "human_flagged": 0.02,
+            "human_flagged_of": 150
+          },
+          "words": {
+            "human_flagged": 0.04,
+            "human_flagged_of": 150
+          },
+          "neural": {
+            "human_flagged": 0.02,
+            "human_flagged_of": 150
+          },
+          "combined": {
+            "human_flagged": 0.0733,
+            "human_flagged_of": 150
+          },
+          "gptzero": {
+            "human_flagged": 0.0067,
+            "human_flagged_of": 150
+          }
+        },
+        "humanized_o1-pro": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 30
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "gptzero": {
+            "ai_caught": 0.4667,
+            "ai_caught_of": 30
+          }
+        },
+        "o1-pro": {
+          "before": {
+            "ai_caught": 0.1,
+            "ai_caught_of": 30
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "gptzero": {
+            "ai_caught": 0.7667,
+            "ai_caught_of": 30
+          }
+        },
+        "paraphrased_gpt-4o": {
+          "before": {
+            "ai_caught": 0.6333,
+            "ai_caught_of": 30
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          }
+        }
+      },
+      "by_model": {
+        "claude": {
+          "before": {
+            "ai_caught": 0.4333,
+            "ai_caught_of": 30
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "gptzero": {
+            "ai_caught": 0.9667,
+            "ai_caught_of": 30
+          }
+        },
+        "gpt-4o": {
+          "before": {
+            "ai_caught": 0.9,
+            "ai_caught_of": 30
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          }
+        },
+        "human": {
+          "before": {
+            "human_flagged": 0.02,
+            "human_flagged_of": 150
+          },
+          "words": {
+            "human_flagged": 0.04,
+            "human_flagged_of": 150
+          },
+          "neural": {
+            "human_flagged": 0.02,
+            "human_flagged_of": 150
+          },
+          "combined": {
+            "human_flagged": 0.0733,
+            "human_flagged_of": 150
+          },
+          "gptzero": {
+            "human_flagged": 0.0067,
+            "human_flagged_of": 150
+          }
+        },
+        "humanized_o1-pro": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 30
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "gptzero": {
+            "ai_caught": 0.4667,
+            "ai_caught_of": 30
+          }
+        },
+        "o1-pro": {
+          "before": {
+            "ai_caught": 0.1,
+            "ai_caught_of": 30
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "gptzero": {
+            "ai_caught": 0.7667,
+            "ai_caught_of": 30
+          }
+        },
+        "paraphrased_gpt-4o": {
+          "before": {
+            "ai_caught": 0.6333,
+            "ai_caught_of": 30
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          },
+          "gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 30
+          }
+        }
+      }
+    },
+    "chicago": {
+      "all": {
+        "before": {
+          "ai_caught": 0.083,
+          "ai_caught_of": 7940,
+          "human_flagged": 0.0137,
+          "human_flagged_of": 1977
+        },
+        "words": {
+          "ai_caught": 0.9783,
+          "ai_caught_of": 7940,
+          "human_flagged": 0.0056,
+          "human_flagged_of": 1977
+        },
+        "neural": {
+          "ai_caught": 0.9913,
+          "ai_caught_of": 7940,
+          "human_flagged": 0.0025,
+          "human_flagged_of": 1977
+        },
+        "combined": {
+          "ai_caught": 0.9952,
+          "ai_caught_of": 7940,
+          "human_flagged": 0.0046,
+          "human_flagged_of": 1977
+        },
+        "gptzero": {
+          "ai_caught": 0.9875,
+          "ai_caught_of": 7938,
+          "human_flagged": 0.0076,
+          "human_flagged_of": 1977
+        },
+        "combined_where_gptzero": {
+          "ai_caught": 0.9952,
+          "ai_caught_of": 7938,
+          "human_flagged": 0.0046,
+          "human_flagged_of": 1977
+        }
+      },
+      "roc_auc": {
+        "before": 0.8069,
+        "words": 0.9994,
+        "neural": 0.9998,
+        "combined": 0.9999
+      },
+      "ai_caught_if_1pct_of_these_people_are_flagged": {
+        "before": 0.071,
+        "words": 0.9874,
+        "neural": 0.9951,
+        "combined": 0.9975
+      },
+      "by_model": {
+        "claude-opus-4-20250514": {
+          "before": {
+            "ai_caught": 0.0267,
+            "ai_caught_of": 1986
+          },
+          "words": {
+            "ai_caught": 0.9773,
+            "ai_caught_of": 1986
+          },
+          "neural": {
+            "ai_caught": 0.9874,
+            "ai_caught_of": 1986
+          },
+          "combined": {
+            "ai_caught": 0.9914,
+            "ai_caught_of": 1986
+          },
+          "gptzero": {
+            "ai_caught": 0.9728,
+            "ai_caught_of": 1986
+          }
+        },
+        "claude-sonnet-4-20250514": {
+          "before": {
+            "ai_caught": 0.0524,
+            "ai_caught_of": 1986
+          },
+          "words": {
+            "ai_caught": 0.9824,
+            "ai_caught_of": 1986
+          },
+          "neural": {
+            "ai_caught": 0.9985,
+            "ai_caught_of": 1986
+          },
+          "combined": {
+            "ai_caught": 0.9995,
+            "ai_caught_of": 1986
+          },
+          "gptzero": {
+            "ai_caught": 0.9924,
+            "ai_caught_of": 1984
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.9995,
+            "ai_caught_of": 1984
+          }
+        },
+        "gemini-2.0-flash": {
+          "before": {
+            "ai_caught": 0.1019,
+            "ai_caught_of": 1983
+          },
+          "words": {
+            "ai_caught": 0.9702,
+            "ai_caught_of": 1983
+          },
+          "neural": {
+            "ai_caught": 0.9803,
+            "ai_caught_of": 1983
+          },
+          "combined": {
+            "ai_caught": 0.9909,
+            "ai_caught_of": 1983
+          },
+          "gptzero": {
+            "ai_caught": 0.9869,
+            "ai_caught_of": 1983
+          }
+        },
+        "gpt-4.1-2025-04-14": {
+          "before": {
+            "ai_caught": 0.1511,
+            "ai_caught_of": 1985
+          },
+          "words": {
+            "ai_caught": 0.9834,
+            "ai_caught_of": 1985
+          },
+          "neural": {
+            "ai_caught": 0.999,
+            "ai_caught_of": 1985
+          },
+          "combined": {
+            "ai_caught": 0.999,
+            "ai_caught_of": 1985
+          },
+          "gptzero": {
+            "ai_caught": 0.998,
+            "ai_caught_of": 1985
+          }
+        },
+        "human": {
+          "before": {
+            "human_flagged": 0.0137,
+            "human_flagged_of": 1977
+          },
+          "words": {
+            "human_flagged": 0.0056,
+            "human_flagged_of": 1977
+          },
+          "neural": {
+            "human_flagged": 0.0025,
+            "human_flagged_of": 1977
+          },
+          "combined": {
+            "human_flagged": 0.0046,
+            "human_flagged_of": 1977
+          },
+          "gptzero": {
+            "human_flagged": 0.0076,
+            "human_flagged_of": 1977
+          }
+        }
+      },
+      "by_genre": {
+        "amazon review": {
+          "before": {
+            "ai_caught": 0.044,
+            "ai_caught_of": 796,
+            "human_flagged": 0.0,
+            "human_flagged_of": 196
+          },
+          "words": {
+            "ai_caught": 0.9246,
+            "ai_caught_of": 796,
+            "human_flagged": 0.0255,
+            "human_flagged_of": 196
+          },
+          "neural": {
+            "ai_caught": 0.9648,
+            "ai_caught_of": 796,
+            "human_flagged": 0.0,
+            "human_flagged_of": 196
+          },
+          "combined": {
+            "ai_caught": 0.9786,
+            "ai_caught_of": 796,
+            "human_flagged": 0.0153,
+            "human_flagged_of": 196
+          },
+          "gptzero": {
+            "ai_caught": 0.9661,
+            "ai_caught_of": 796,
+            "human_flagged": 0.0255,
+            "human_flagged_of": 196
+          }
+        },
+        "blog": {
+          "before": {
+            "ai_caught": 0.0088,
+            "ai_caught_of": 800,
+            "human_flagged": 0.0,
+            "human_flagged_of": 199
+          },
+          "words": {
+            "ai_caught": 0.96,
+            "ai_caught_of": 800,
+            "human_flagged": 0.0101,
+            "human_flagged_of": 199
+          },
+          "neural": {
+            "ai_caught": 0.9738,
+            "ai_caught_of": 800,
+            "human_flagged": 0.0251,
+            "human_flagged_of": 199
+          },
+          "combined": {
+            "ai_caught": 0.99,
+            "ai_caught_of": 800,
+            "human_flagged": 0.0251,
+            "human_flagged_of": 199
+          },
+          "gptzero": {
+            "ai_caught": 0.9762,
+            "ai_caught_of": 800,
+            "human_flagged": 0.005,
+            "human_flagged_of": 199
+          }
+        },
+        "news": {
+          "before": {
+            "ai_caught": 0.2358,
+            "ai_caught_of": 1200,
+            "human_flagged": 0.0367,
+            "human_flagged_of": 300
+          },
+          "words": {
+            "ai_caught": 0.9767,
+            "ai_caught_of": 1200,
+            "human_flagged": 0.0067,
+            "human_flagged_of": 300
+          },
+          "neural": {
+            "ai_caught": 0.9958,
+            "ai_caught_of": 1200,
+            "human_flagged": 0.0,
+            "human_flagged_of": 300
+          },
+          "combined": {
+            "ai_caught": 0.9967,
+            "ai_caught_of": 1200,
+            "human_flagged": 0.0033,
+            "human_flagged_of": 300
+          },
+          "gptzero": {
+            "ai_caught": 0.9925,
+            "ai_caught_of": 1199,
+            "human_flagged": 0.01,
+            "human_flagged_of": 300
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.9967,
+            "ai_caught_of": 1199,
+            "human_flagged": 0.0033,
+            "human_flagged_of": 300
+          }
+        },
+        "novel": {
+          "before": {
+            "ai_caught": 0.0135,
+            "ai_caught_of": 4000,
+            "human_flagged": 0.0,
+            "human_flagged_of": 1000
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 4000,
+            "human_flagged": 0.0,
+            "human_flagged_of": 1000
+          },
+          "neural": {
+            "ai_caught": 0.9995,
+            "ai_caught_of": 4000,
+            "human_flagged": 0.0,
+            "human_flagged_of": 1000
+          },
+          "combined": {
+            "ai_caught": 0.9998,
+            "ai_caught_of": 4000,
+            "human_flagged": 0.0,
+            "human_flagged_of": 1000
+          },
+          "gptzero": {
+            "ai_caught": 0.9905,
+            "ai_caught_of": 4000,
+            "human_flagged": 0.005,
+            "human_flagged_of": 1000
+          }
+        },
+        "restaurant review": {
+          "before": {
+            "ai_caught": 0.008,
+            "ai_caught_of": 376,
+            "human_flagged": 0.0,
+            "human_flagged_of": 90
+          },
+          "words": {
+            "ai_caught": 0.8617,
+            "ai_caught_of": 376,
+            "human_flagged": 0.0222,
+            "human_flagged_of": 90
+          },
+          "neural": {
+            "ai_caught": 0.9654,
+            "ai_caught_of": 376,
+            "human_flagged": 0.0,
+            "human_flagged_of": 90
+          },
+          "combined": {
+            "ai_caught": 0.9787,
+            "ai_caught_of": 376,
+            "human_flagged": 0.0,
+            "human_flagged_of": 90
+          },
+          "gptzero": {
+            "ai_caught": 0.984,
+            "ai_caught_of": 376,
+            "human_flagged": 0.0111,
+            "human_flagged_of": 90
+          }
+        },
+        "resume": {
+          "before": {
+            "ai_caught": 0.3607,
+            "ai_caught_of": 768,
+            "human_flagged": 0.0833,
+            "human_flagged_of": 192
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 768,
+            "human_flagged": 0.0,
+            "human_flagged_of": 192
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 768,
+            "human_flagged": 0.0,
+            "human_flagged_of": 192
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 768,
+            "human_flagged": 0.0,
+            "human_flagged_of": 192
+          },
+          "gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 767,
+            "human_flagged": 0.0,
+            "human_flagged_of": 192
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 767,
+            "human_flagged": 0.0,
+            "human_flagged_of": 192
+          }
+        }
+      }
+    },
+    "epoch": {
+      "all": {
+        "before": {
+          "ai_caught": 0.0404,
+          "ai_caught_of": 594,
+          "human_flagged": 0.0283,
+          "human_flagged_of": 495
+        },
+        "words": {
+          "ai_caught": 0.8721,
+          "ai_caught_of": 594,
+          "human_flagged": 0.0444,
+          "human_flagged_of": 495
+        },
+        "neural": {
+          "ai_caught": 0.8047,
+          "ai_caught_of": 594,
+          "human_flagged": 0.004,
+          "human_flagged_of": 495
+        },
+        "combined": {
+          "ai_caught": 0.9108,
+          "ai_caught_of": 594,
+          "human_flagged": 0.0222,
+          "human_flagged_of": 495
+        },
+        "gptzero": {
+          "ai_caught": 0.9428,
+          "ai_caught_of": 594,
+          "human_flagged": 0.0,
+          "human_flagged_of": 495
+        }
+      },
+      "roc_auc": {
+        "before": 0.6022,
+        "words": 0.9708,
+        "neural": 0.9789,
+        "combined": 0.9825
+      },
+      "ai_caught_if_1pct_of_these_people_are_flagged": {
+        "before": 0.0202,
+        "words": 0.8333,
+        "neural": 0.8384,
+        "combined": 0.8721
+      },
+      "by_kind": {
+        "human": {
+          "before": {
+            "human_flagged": 0.0283,
+            "human_flagged_of": 495
+          },
+          "words": {
+            "human_flagged": 0.0444,
+            "human_flagged_of": 495
+          },
+          "neural": {
+            "human_flagged": 0.004,
+            "human_flagged_of": 495
+          },
+          "combined": {
+            "human_flagged": 0.0222,
+            "human_flagged_of": 495
+          },
+          "gptzero": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 495
+          }
+        },
+        "style_transfer": {
+          "before": {
+            "ai_caught": 0.0269,
+            "ai_caught_of": 297
+          },
+          "words": {
+            "ai_caught": 0.7441,
+            "ai_caught_of": 297
+          },
+          "neural": {
+            "ai_caught": 0.6229,
+            "ai_caught_of": 297
+          },
+          "combined": {
+            "ai_caught": 0.8215,
+            "ai_caught_of": 297
+          },
+          "gptzero": {
+            "ai_caught": 0.8923,
+            "ai_caught_of": 297
+          }
+        },
+        "vanilla": {
+          "before": {
+            "ai_caught": 0.0539,
+            "ai_caught_of": 297
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 297
+          },
+          "neural": {
+            "ai_caught": 0.9865,
+            "ai_caught_of": 297
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 297
+          },
+          "gptzero": {
+            "ai_caught": 0.9933,
+            "ai_caught_of": 297
+          }
+        }
+      },
+      "by_model": {
+        "claude": {
+          "before": {
+            "ai_caught": 0.0202,
+            "ai_caught_of": 198
+          },
+          "words": {
+            "ai_caught": 0.8687,
+            "ai_caught_of": 198
+          },
+          "neural": {
+            "ai_caught": 0.7273,
+            "ai_caught_of": 198
+          },
+          "combined": {
+            "ai_caught": 0.9141,
+            "ai_caught_of": 198
+          },
+          "gptzero": {
+            "ai_caught": 0.9495,
+            "ai_caught_of": 198
+          }
+        },
+        "gemini": {
+          "before": {
+            "ai_caught": 0.0303,
+            "ai_caught_of": 198
+          },
+          "words": {
+            "ai_caught": 0.9091,
+            "ai_caught_of": 198
+          },
+          "neural": {
+            "ai_caught": 0.899,
+            "ai_caught_of": 198
+          },
+          "combined": {
+            "ai_caught": 0.9495,
+            "ai_caught_of": 198
+          },
+          "gptzero": {
+            "ai_caught": 0.9293,
+            "ai_caught_of": 198
+          }
+        },
+        "gpt": {
+          "before": {
+            "ai_caught": 0.0707,
+            "ai_caught_of": 198
+          },
+          "words": {
+            "ai_caught": 0.8384,
+            "ai_caught_of": 198
+          },
+          "neural": {
+            "ai_caught": 0.7879,
+            "ai_caught_of": 198
+          },
+          "combined": {
+            "ai_caught": 0.8687,
+            "ai_caught_of": 198
+          },
+          "gptzero": {
+            "ai_caught": 0.9495,
+            "ai_caught_of": 198
+          }
+        },
+        "human": {
+          "before": {
+            "human_flagged": 0.0283,
+            "human_flagged_of": 495
+          },
+          "words": {
+            "human_flagged": 0.0444,
+            "human_flagged_of": 495
+          },
+          "neural": {
+            "human_flagged": 0.004,
+            "human_flagged_of": 495
+          },
+          "combined": {
+            "human_flagged": 0.0222,
+            "human_flagged_of": 495
+          },
+          "gptzero": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 495
+          }
+        }
+      },
+      "by_genre": {
+        "blog": {
+          "before": {
+            "ai_caught": 0.0404,
+            "ai_caught_of": 198,
+            "human_flagged": 0.0,
+            "human_flagged_of": 165
+          },
+          "words": {
+            "ai_caught": 0.798,
+            "ai_caught_of": 198,
+            "human_flagged": 0.0485,
+            "human_flagged_of": 165
+          },
+          "neural": {
+            "ai_caught": 0.7525,
+            "ai_caught_of": 198,
+            "human_flagged": 0.0,
+            "human_flagged_of": 165
+          },
+          "combined": {
+            "ai_caught": 0.8889,
+            "ai_caught_of": 198,
+            "human_flagged": 0.0242,
+            "human_flagged_of": 165
+          },
+          "gptzero": {
+            "ai_caught": 0.9697,
+            "ai_caught_of": 198,
+            "human_flagged": 0.0,
+            "human_flagged_of": 165
+          }
+        },
+        "fiction": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 198,
+            "human_flagged": 0.0,
+            "human_flagged_of": 165
+          },
+          "words": {
+            "ai_caught": 0.9848,
+            "ai_caught_of": 198,
+            "human_flagged": 0.0848,
+            "human_flagged_of": 165
+          },
+          "neural": {
+            "ai_caught": 0.9192,
+            "ai_caught_of": 198,
+            "human_flagged": 0.0121,
+            "human_flagged_of": 165
+          },
+          "combined": {
+            "ai_caught": 0.9949,
+            "ai_caught_of": 198,
+            "human_flagged": 0.0364,
+            "human_flagged_of": 165
+          },
+          "gptzero": {
+            "ai_caught": 0.9848,
+            "ai_caught_of": 198,
+            "human_flagged": 0.0,
+            "human_flagged_of": 165
+          }
+        },
+        "scientific": {
+          "before": {
+            "ai_caught": 0.0808,
+            "ai_caught_of": 198,
+            "human_flagged": 0.0848,
+            "human_flagged_of": 165
+          },
+          "words": {
+            "ai_caught": 0.8333,
+            "ai_caught_of": 198,
+            "human_flagged": 0.0,
+            "human_flagged_of": 165
+          },
+          "neural": {
+            "ai_caught": 0.7424,
+            "ai_caught_of": 198,
+            "human_flagged": 0.0,
+            "human_flagged_of": 165
+          },
+          "combined": {
+            "ai_caught": 0.8485,
+            "ai_caught_of": 198,
+            "human_flagged": 0.0061,
+            "human_flagged_of": 165
+          },
+          "gptzero": {
+            "ai_caught": 0.8737,
+            "ai_caught_of": 198,
+            "human_flagged": 0.0,
+            "human_flagged_of": 165
+          }
+        }
+      }
+    },
+    "hc3": {
+      "all": {
+        "before": {
+          "ai_caught": 0.9743,
+          "ai_caught_of": 3000,
+          "human_flagged": 0.01,
+          "human_flagged_of": 1499
+        },
+        "words": {
+          "ai_caught": 0.863,
+          "ai_caught_of": 3000,
+          "human_flagged": 0.0394,
+          "human_flagged_of": 1499
+        },
+        "neural": {
+          "ai_caught": 0.9937,
+          "ai_caught_of": 3000,
+          "human_flagged": 0.0247,
+          "human_flagged_of": 1499
+        },
+        "combined": {
+          "ai_caught": 0.9917,
+          "ai_caught_of": 3000,
+          "human_flagged": 0.0274,
+          "human_flagged_of": 1499
+        }
+      },
+      "roc_auc": {
+        "before": 0.9981,
+        "words": 0.9748,
+        "neural": 0.9988,
+        "combined": 0.9978
+      },
+      "ai_caught_if_1pct_of_these_people_are_flagged": {
+        "before": 0.9727,
+        "words": 0.6633,
+        "neural": 0.9883,
+        "combined": 0.9517
+      },
+      "by_kind": {
+        "ai": {
+          "before": {
+            "ai_caught": 0.9853,
+            "ai_caught_of": 1500
+          },
+          "words": {
+            "ai_caught": 0.8673,
+            "ai_caught_of": 1500
+          },
+          "neural": {
+            "ai_caught": 0.9947,
+            "ai_caught_of": 1500
+          },
+          "combined": {
+            "ai_caught": 0.9927,
+            "ai_caught_of": 1500
+          }
+        },
+        "human": {
+          "before": {
+            "human_flagged": 0.01,
+            "human_flagged_of": 1499
+          },
+          "words": {
+            "human_flagged": 0.0394,
+            "human_flagged_of": 1499
+          },
+          "neural": {
+            "human_flagged": 0.0247,
+            "human_flagged_of": 1499
+          },
+          "combined": {
+            "human_flagged": 0.0274,
+            "human_flagged_of": 1499
+          }
+        },
+        "paraphrased": {
+          "before": {
+            "ai_caught": 0.9633,
+            "ai_caught_of": 1500
+          },
+          "words": {
+            "ai_caught": 0.8587,
+            "ai_caught_of": 1500
+          },
+          "neural": {
+            "ai_caught": 0.9927,
+            "ai_caught_of": 1500
+          },
+          "combined": {
+            "ai_caught": 0.9907,
+            "ai_caught_of": 1500
+          }
+        }
+      }
+    },
+    "september": {
+      "all": {
+        "before": {
+          "ai_caught": 0.1323,
+          "ai_caught_of": 1172,
+          "human_flagged": 0.0578,
+          "human_flagged_of": 329
+        },
+        "words": {
+          "ai_caught": 0.4642,
+          "ai_caught_of": 1172,
+          "human_flagged": 0.0182,
+          "human_flagged_of": 329
+        },
+        "neural": {
+          "ai_caught": 0.4522,
+          "ai_caught_of": 1172,
+          "human_flagged": 0.0304,
+          "human_flagged_of": 329
+        },
+        "combined": {
+          "ai_caught": 0.5418,
+          "ai_caught_of": 1172,
+          "human_flagged": 0.0304,
+          "human_flagged_of": 329
+        },
+        "gptzero": {
+          "ai_caught": 0.375,
+          "ai_caught_of": 528,
+          "human_flagged": 0.0,
+          "human_flagged_of": 73
+        },
+        "combined_where_gptzero": {
+          "ai_caught": 0.4678,
+          "ai_caught_of": 528,
+          "human_flagged": 0.0411,
+          "human_flagged_of": 73
+        }
+      },
+      "roc_auc": {
+        "before": 0.5293,
+        "words": 0.866,
+        "neural": 0.8718,
+        "combined": 0.8822
+      },
+      "ai_caught_if_1pct_of_these_people_are_flagged": {
+        "before": 0.0392,
+        "words": 0.4445,
+        "neural": 0.4002,
+        "combined": 0.4531
+      },
+      "by_kind": {
+        "ai_paraphrase": {
+          "before": {
+            "ai_caught": 0.0652,
+            "ai_caught_of": 46
+          },
+          "words": {
+            "ai_caught": 0.5435,
+            "ai_caught_of": 46
+          },
+          "neural": {
+            "ai_caught": 0.6957,
+            "ai_caught_of": 46
+          },
+          "combined": {
+            "ai_caught": 0.7609,
+            "ai_caught_of": 46
+          },
+          "gptzero": {
+            "ai_caught": 0.2391,
+            "ai_caught_of": 46
+          }
+        },
+        "ai_raw": {
+          "before": {
+            "ai_caught": 0.1475,
+            "ai_caught_of": 705
+          },
+          "words": {
+            "ai_caught": 0.5745,
+            "ai_caught_of": 705
+          },
+          "neural": {
+            "ai_caught": 0.6014,
+            "ai_caught_of": 705
+          },
+          "combined": {
+            "ai_caught": 0.6865,
+            "ai_caught_of": 705
+          },
+          "gptzero": {
+            "ai_caught": 0.602,
+            "ai_caught_of": 196
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.7143,
+            "ai_caught_of": 196
+          }
+        },
+        "human": {
+          "before": {
+            "human_flagged": 0.0578,
+            "human_flagged_of": 329
+          },
+          "words": {
+            "human_flagged": 0.0182,
+            "human_flagged_of": 329
+          },
+          "neural": {
+            "human_flagged": 0.0304,
+            "human_flagged_of": 329
+          },
+          "combined": {
+            "human_flagged": 0.0304,
+            "human_flagged_of": 329
+          },
+          "gptzero": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 73
+          },
+          "combined_where_gptzero": {
+            "human_flagged": 0.0411,
+            "human_flagged_of": 73
+          }
+        },
+        "humanized": {
+          "before": {
+            "ai_caught": 0.114,
+            "ai_caught_of": 421
+          },
+          "words": {
+            "ai_caught": 0.2708,
+            "ai_caught_of": 421
+          },
+          "neural": {
+            "ai_caught": 0.1758,
+            "ai_caught_of": 421
+          },
+          "combined": {
+            "ai_caught": 0.2755,
+            "ai_caught_of": 421
+          },
+          "gptzero": {
+            "ai_caught": 0.2413,
+            "ai_caught_of": 286
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.2517,
+            "ai_caught_of": 286
+          }
+        }
+      },
+      "by_model": {
+        "claude-fable-5": {
+          "before": {
+            "ai_caught": 0.0323,
+            "ai_caught_of": 31
+          },
+          "words": {
+            "ai_caught": 0.1935,
+            "ai_caught_of": 31
+          },
+          "neural": {
+            "ai_caught": 0.1935,
+            "ai_caught_of": 31
+          },
+          "combined": {
+            "ai_caught": 0.3226,
+            "ai_caught_of": 31
+          },
+          "gptzero": {
+            "ai_caught": 0.2143,
+            "ai_caught_of": 14
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.0714,
+            "ai_caught_of": 14
+          }
+        },
+        "claude-fable-5.1": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 18
+          },
+          "words": {
+            "ai_caught": 0.3889,
+            "ai_caught_of": 18
+          },
+          "neural": {
+            "ai_caught": 0.4444,
+            "ai_caught_of": 18
+          },
+          "combined": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 18
+          },
+          "gptzero": {
+            "ai_caught": 0.4,
+            "ai_caught_of": 5
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.6,
+            "ai_caught_of": 5
+          }
+        },
+        "claude-haiku-4.5": {
+          "before": {
+            "ai_caught": 0.1429,
+            "ai_caught_of": 14
+          },
+          "words": {
+            "ai_caught": 0.2143,
+            "ai_caught_of": 14
+          },
+          "neural": {
+            "ai_caught": 0.3571,
+            "ai_caught_of": 14
+          },
+          "combined": {
+            "ai_caught": 0.2857,
+            "ai_caught_of": 14
+          },
+          "gptzero": {
+            "ai_caught": 0.1667,
+            "ai_caught_of": 6
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 6
+          }
+        },
+        "claude-opus-4": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 23
+          },
+          "words": {
+            "ai_caught": 0.6087,
+            "ai_caught_of": 23
+          },
+          "neural": {
+            "ai_caught": 0.3478,
+            "ai_caught_of": 23
+          },
+          "combined": {
+            "ai_caught": 0.6522,
+            "ai_caught_of": 23
+          },
+          "gptzero": {
+            "ai_caught": 0.9091,
+            "ai_caught_of": 11
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.8182,
+            "ai_caught_of": 11
+          }
+        },
+        "claude-opus-4.5": {
+          "before": {
+            "ai_caught": 0.2,
+            "ai_caught_of": 5
+          },
+          "words": {
+            "ai_caught": 0.8,
+            "ai_caught_of": 5
+          },
+          "neural": {
+            "ai_caught": 0.6,
+            "ai_caught_of": 5
+          },
+          "combined": {
+            "ai_caught": 0.8,
+            "ai_caught_of": 5
+          },
+          "gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 2
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 2
+          }
+        },
+        "claude-opus-4.7": {
+          "before": {
+            "ai_caught": 0.6667,
+            "ai_caught_of": 9
+          },
+          "words": {
+            "ai_caught": 0.8889,
+            "ai_caught_of": 9
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 9
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 9
+          },
+          "gptzero": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 4
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 4
+          }
+        },
+        "claude-opus-4.8": {
+          "before": {
+            "ai_caught": 0.1667,
+            "ai_caught_of": 6
+          },
+          "words": {
+            "ai_caught": 0.1667,
+            "ai_caught_of": 6
+          },
+          "neural": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 6
+          },
+          "combined": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 6
+          },
+          "gptzero": {
+            "ai_caught": 0.75,
+            "ai_caught_of": 4
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 4
+          }
+        },
+        "claude-opus-5": {
+          "before": {
+            "ai_caught": 0.0455,
+            "ai_caught_of": 44
+          },
+          "words": {
+            "ai_caught": 0.1591,
+            "ai_caught_of": 44
+          },
+          "neural": {
+            "ai_caught": 0.1136,
+            "ai_caught_of": 44
+          },
+          "combined": {
+            "ai_caught": 0.1591,
+            "ai_caught_of": 44
+          },
+          "gptzero": {
+            "ai_caught": 0.0909,
+            "ai_caught_of": 22
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.1818,
+            "ai_caught_of": 22
+          }
+        },
+        "claude-opus-5.5": {
+          "before": {
+            "ai_caught": 0.1471,
+            "ai_caught_of": 34
+          },
+          "words": {
+            "ai_caught": 0.2353,
+            "ai_caught_of": 34
+          },
+          "neural": {
+            "ai_caught": 0.2353,
+            "ai_caught_of": 34
+          },
+          "combined": {
+            "ai_caught": 0.2353,
+            "ai_caught_of": 34
+          },
+          "gptzero": {
+            "ai_caught": 0.3125,
+            "ai_caught_of": 16
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.25,
+            "ai_caught_of": 16
+          }
+        },
+        "claude-sonnet-4": {
+          "before": {
+            "ai_caught": 0.0476,
+            "ai_caught_of": 21
+          },
+          "words": {
+            "ai_caught": 0.5238,
+            "ai_caught_of": 21
+          },
+          "neural": {
+            "ai_caught": 0.2857,
+            "ai_caught_of": 21
+          },
+          "combined": {
+            "ai_caught": 0.5238,
+            "ai_caught_of": 21
+          },
+          "gptzero": {
+            "ai_caught": 0.8182,
+            "ai_caught_of": 11
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.5455,
+            "ai_caught_of": 11
+          }
+        },
+        "claude-sonnet-4.6": {
+          "before": {
+            "ai_caught": 0.625,
+            "ai_caught_of": 8
+          },
+          "words": {
+            "ai_caught": 0.875,
+            "ai_caught_of": 8
+          },
+          "neural": {
+            "ai_caught": 0.875,
+            "ai_caught_of": 8
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 8
+          },
+          "gptzero": {
+            "ai_caught": 0.3333,
+            "ai_caught_of": 3
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 3
+          }
+        },
+        "claude-sonnet-5": {
+          "before": {
+            "ai_caught": 0.1071,
+            "ai_caught_of": 28
+          },
+          "words": {
+            "ai_caught": 0.1786,
+            "ai_caught_of": 28
+          },
+          "neural": {
+            "ai_caught": 0.2143,
+            "ai_caught_of": 28
+          },
+          "combined": {
+            "ai_caught": 0.25,
+            "ai_caught_of": 28
+          },
+          "gptzero": {
+            "ai_caught": 0.4615,
+            "ai_caught_of": 13
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.2308,
+            "ai_caught_of": 13
+          }
+        },
+        "deepseek-v3.2": {
+          "before": {
+            "ai_caught": 0.0909,
+            "ai_caught_of": 11
+          },
+          "words": {
+            "ai_caught": 0.3636,
+            "ai_caught_of": 11
+          },
+          "neural": {
+            "ai_caught": 0.3636,
+            "ai_caught_of": 11
+          },
+          "combined": {
+            "ai_caught": 0.4545,
+            "ai_caught_of": 11
+          },
+          "gptzero": {
+            "ai_caught": 0.3333,
+            "ai_caught_of": 3
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 3
+          }
+        },
+        "deepseek-v4-flash-0731": {
+          "before": {
+            "ai_caught": 0.2667,
+            "ai_caught_of": 15
+          },
+          "words": {
+            "ai_caught": 0.5333,
+            "ai_caught_of": 15
+          },
+          "neural": {
+            "ai_caught": 0.4667,
+            "ai_caught_of": 15
+          },
+          "combined": {
+            "ai_caught": 0.6667,
+            "ai_caught_of": 15
+          },
+          "gptzero": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 4
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 4
+          }
+        },
+        "deepseek-v4-pro-0813": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 25
+          },
+          "words": {
+            "ai_caught": 0.52,
+            "ai_caught_of": 25
+          },
+          "neural": {
+            "ai_caught": 0.36,
+            "ai_caught_of": 25
+          },
+          "combined": {
+            "ai_caught": 0.52,
+            "ai_caught_of": 25
+          },
+          "gptzero": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 7
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.4286,
+            "ai_caught_of": 7
+          }
+        },
+        "deepseek-v4.1-flash": {
+          "before": {
+            "ai_caught": 0.0455,
+            "ai_caught_of": 22
+          },
+          "words": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 22
+          },
+          "neural": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 22
+          },
+          "combined": {
+            "ai_caught": 0.5455,
+            "ai_caught_of": 22
+          },
+          "gptzero": {
+            "ai_caught": 0.4,
+            "ai_caught_of": 5
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.4,
+            "ai_caught_of": 5
+          }
+        },
+        "gemini-2.0-flash": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 32
+          },
+          "words": {
+            "ai_caught": 0.9062,
+            "ai_caught_of": 32
+          },
+          "neural": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 32
+          },
+          "combined": {
+            "ai_caught": 0.875,
+            "ai_caught_of": 32
+          },
+          "gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 17
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.8235,
+            "ai_caught_of": 17
+          }
+        },
+        "gemini-2.5-flash": {
+          "before": {
+            "ai_caught": 0.3636,
+            "ai_caught_of": 11
+          },
+          "words": {
+            "ai_caught": 0.6364,
+            "ai_caught_of": 11
+          },
+          "neural": {
+            "ai_caught": 0.7273,
+            "ai_caught_of": 11
+          },
+          "combined": {
+            "ai_caught": 0.6364,
+            "ai_caught_of": 11
+          },
+          "gptzero": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 1
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 1
+          }
+        },
+        "gemini-3.1-flash-lite": {
+          "before": {
+            "ai_caught": 0.0769,
+            "ai_caught_of": 13
+          },
+          "words": {
+            "ai_caught": 0.5385,
+            "ai_caught_of": 13
+          },
+          "neural": {
+            "ai_caught": 0.3846,
+            "ai_caught_of": 13
+          },
+          "combined": {
+            "ai_caught": 0.5385,
+            "ai_caught_of": 13
+          },
+          "gptzero": {
+            "ai_caught": 0.3333,
+            "ai_caught_of": 6
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.3333,
+            "ai_caught_of": 6
+          }
+        },
+        "gemini-3.1-pro-preview": {
+          "before": {
+            "ai_caught": 0.2353,
+            "ai_caught_of": 17
+          },
+          "words": {
+            "ai_caught": 0.7647,
+            "ai_caught_of": 17
+          },
+          "neural": {
+            "ai_caught": 0.6471,
+            "ai_caught_of": 17
+          },
+          "combined": {
+            "ai_caught": 0.7059,
+            "ai_caught_of": 17
+          },
+          "gptzero": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 6
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.6667,
+            "ai_caught_of": 6
+          }
+        },
+        "gemini-3.5-flash": {
+          "before": {
+            "ai_caught": 0.2857,
+            "ai_caught_of": 7
+          },
+          "words": {
+            "ai_caught": 0.5714,
+            "ai_caught_of": 7
+          },
+          "neural": {
+            "ai_caught": 0.4286,
+            "ai_caught_of": 7
+          },
+          "combined": {
+            "ai_caught": 0.4286,
+            "ai_caught_of": 7
+          },
+          "gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 2
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 2
+          }
+        },
+        "gemini-3.5-flash-lite": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 7
+          },
+          "words": {
+            "ai_caught": 0.5714,
+            "ai_caught_of": 7
+          },
+          "neural": {
+            "ai_caught": 0.5714,
+            "ai_caught_of": 7
+          },
+          "combined": {
+            "ai_caught": 0.7143,
+            "ai_caught_of": 7
+          },
+          "gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 2
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 2
+          }
+        },
+        "gemini-3.6-flash": {
+          "before": {
+            "ai_caught": 0.027,
+            "ai_caught_of": 37
+          },
+          "words": {
+            "ai_caught": 0.4054,
+            "ai_caught_of": 37
+          },
+          "neural": {
+            "ai_caught": 0.2703,
+            "ai_caught_of": 37
+          },
+          "combined": {
+            "ai_caught": 0.4054,
+            "ai_caught_of": 37
+          },
+          "gptzero": {
+            "ai_caught": 0.1176,
+            "ai_caught_of": 17
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.2353,
+            "ai_caught_of": 17
+          }
+        },
+        "gemini-3.7-flash": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 18
+          },
+          "words": {
+            "ai_caught": 0.0556,
+            "ai_caught_of": 18
+          },
+          "neural": {
+            "ai_caught": 0.1667,
+            "ai_caught_of": 18
+          },
+          "combined": {
+            "ai_caught": 0.2222,
+            "ai_caught_of": 18
+          },
+          "gptzero": {
+            "ai_caught": 0.1,
+            "ai_caught_of": 10
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.1,
+            "ai_caught_of": 10
+          }
+        },
+        "gemini-3.8-flash": {
+          "before": {
+            "ai_caught": 0.0385,
+            "ai_caught_of": 26
+          },
+          "words": {
+            "ai_caught": 0.4231,
+            "ai_caught_of": 26
+          },
+          "neural": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 26
+          },
+          "combined": {
+            "ai_caught": 0.5769,
+            "ai_caught_of": 26
+          },
+          "gptzero": {
+            "ai_caught": 0.3125,
+            "ai_caught_of": 16
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.375,
+            "ai_caught_of": 16
+          }
+        },
+        "glm-4.6": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 6
+          },
+          "words": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 6
+          },
+          "neural": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 6
+          },
+          "combined": {
+            "ai_caught": 0.6667,
+            "ai_caught_of": 6
+          },
+          "gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 2
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 2
+          }
+        },
+        "glm-5.3": {
+          "before": {
+            "ai_caught": 0.125,
+            "ai_caught_of": 24
+          },
+          "words": {
+            "ai_caught": 0.2083,
+            "ai_caught_of": 24
+          },
+          "neural": {
+            "ai_caught": 0.3333,
+            "ai_caught_of": 24
+          },
+          "combined": {
+            "ai_caught": 0.4583,
+            "ai_caught_of": 24
+          },
+          "gptzero": {
+            "ai_caught": 0.1818,
+            "ai_caught_of": 11
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.3636,
+            "ai_caught_of": 11
+          }
+        },
+        "glm-5.3-prime": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 19
+          },
+          "words": {
+            "ai_caught": 0.4737,
+            "ai_caught_of": 19
+          },
+          "neural": {
+            "ai_caught": 0.6316,
+            "ai_caught_of": 19
+          },
+          "combined": {
+            "ai_caught": 0.6316,
+            "ai_caught_of": 19
+          },
+          "gptzero": {
+            "ai_caught": 0.4286,
+            "ai_caught_of": 7
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.5714,
+            "ai_caught_of": 7
+          }
+        },
+        "gpt-4.1": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 24
+          },
+          "words": {
+            "ai_caught": 0.7083,
+            "ai_caught_of": 24
+          },
+          "neural": {
+            "ai_caught": 0.375,
+            "ai_caught_of": 24
+          },
+          "combined": {
+            "ai_caught": 0.7083,
+            "ai_caught_of": 24
+          },
+          "gptzero": {
+            "ai_caught": 0.7,
+            "ai_caught_of": 10
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.8,
+            "ai_caught_of": 10
+          }
+        },
+        "gpt-4.1-mini": {
+          "before": {
+            "ai_caught": 0.5714,
+            "ai_caught_of": 14
+          },
+          "words": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 14
+          },
+          "neural": {
+            "ai_caught": 0.5714,
+            "ai_caught_of": 14
+          },
+          "combined": {
+            "ai_caught": 0.5714,
+            "ai_caught_of": 14
+          },
+          "gptzero": {
+            "ai_caught": 0.1429,
+            "ai_caught_of": 7
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.2857,
+            "ai_caught_of": 7
+          }
+        },
+        "gpt-5.1": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 13
+          },
+          "words": {
+            "ai_caught": 0.3846,
+            "ai_caught_of": 13
+          },
+          "neural": {
+            "ai_caught": 0.3077,
+            "ai_caught_of": 13
+          },
+          "combined": {
+            "ai_caught": 0.3846,
+            "ai_caught_of": 13
+          },
+          "gptzero": {
+            "ai_caught": 0.25,
+            "ai_caught_of": 8
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.125,
+            "ai_caught_of": 8
+          }
+        },
+        "gpt-5.3-chat-latest": {
+          "before": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 6
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 6
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 6
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 6
+          },
+          "gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 1
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 1
+          }
+        },
+        "gpt-5.4-mini": {
+          "before": {
+            "ai_caught": 0.4062,
+            "ai_caught_of": 32
+          },
+          "words": {
+            "ai_caught": 0.5625,
+            "ai_caught_of": 32
+          },
+          "neural": {
+            "ai_caught": 0.4375,
+            "ai_caught_of": 32
+          },
+          "combined": {
+            "ai_caught": 0.5312,
+            "ai_caught_of": 32
+          },
+          "gptzero": {
+            "ai_caught": 0.3684,
+            "ai_caught_of": 19
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.4211,
+            "ai_caught_of": 19
+          }
+        },
+        "gpt-5.4-nano": {
+          "before": {
+            "ai_caught": 0.4,
+            "ai_caught_of": 10
+          },
+          "words": {
+            "ai_caught": 0.8,
+            "ai_caught_of": 10
+          },
+          "neural": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 10
+          },
+          "combined": {
+            "ai_caught": 0.7,
+            "ai_caught_of": 10
+          },
+          "gptzero": {
+            "ai_caught": 0.625,
+            "ai_caught_of": 8
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.75,
+            "ai_caught_of": 8
+          }
+        },
+        "gpt-5.5": {
+          "before": {
+            "ai_caught": 0.2917,
+            "ai_caught_of": 24
+          },
+          "words": {
+            "ai_caught": 0.5417,
+            "ai_caught_of": 24
+          },
+          "neural": {
+            "ai_caught": 0.7917,
+            "ai_caught_of": 24
+          },
+          "combined": {
+            "ai_caught": 0.8333,
+            "ai_caught_of": 24
+          },
+          "gptzero": {
+            "ai_caught": 0.3571,
+            "ai_caught_of": 14
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.7143,
+            "ai_caught_of": 14
+          }
+        },
+        "gpt-5.6-luna": {
+          "before": {
+            "ai_caught": 0.0625,
+            "ai_caught_of": 32
+          },
+          "words": {
+            "ai_caught": 0.2812,
+            "ai_caught_of": 32
+          },
+          "neural": {
+            "ai_caught": 0.4375,
+            "ai_caught_of": 32
+          },
+          "combined": {
+            "ai_caught": 0.4688,
+            "ai_caught_of": 32
+          },
+          "gptzero": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 9
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.2222,
+            "ai_caught_of": 9
+          }
+        },
+        "gpt-5.6-luna-pro": {
+          "before": {
+            "ai_caught": 0.0357,
+            "ai_caught_of": 28
+          },
+          "words": {
+            "ai_caught": 0.3571,
+            "ai_caught_of": 28
+          },
+          "neural": {
+            "ai_caught": 0.4286,
+            "ai_caught_of": 28
+          },
+          "combined": {
+            "ai_caught": 0.5357,
+            "ai_caught_of": 28
+          },
+          "gptzero": {
+            "ai_caught": 0.25,
+            "ai_caught_of": 12
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 12
+          }
+        },
+        "gpt-5.6-sol": {
+          "before": {
+            "ai_caught": 0.05,
+            "ai_caught_of": 40
+          },
+          "words": {
+            "ai_caught": 0.25,
+            "ai_caught_of": 40
+          },
+          "neural": {
+            "ai_caught": 0.25,
+            "ai_caught_of": 40
+          },
+          "combined": {
+            "ai_caught": 0.325,
+            "ai_caught_of": 40
+          },
+          "gptzero": {
+            "ai_caught": 0.1304,
+            "ai_caught_of": 23
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.3043,
+            "ai_caught_of": 23
+          }
+        },
+        "gpt-5.6-sol-pro": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 21
+          },
+          "words": {
+            "ai_caught": 0.4762,
+            "ai_caught_of": 21
+          },
+          "neural": {
+            "ai_caught": 0.4286,
+            "ai_caught_of": 21
+          },
+          "combined": {
+            "ai_caught": 0.5714,
+            "ai_caught_of": 21
+          },
+          "gptzero": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 3
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 3
+          }
+        },
+        "gpt-5.6-terra": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 19
+          },
+          "words": {
+            "ai_caught": 0.4211,
+            "ai_caught_of": 19
+          },
+          "neural": {
+            "ai_caught": 0.2632,
+            "ai_caught_of": 19
+          },
+          "combined": {
+            "ai_caught": 0.3158,
+            "ai_caught_of": 19
+          },
+          "gptzero": {
+            "ai_caught": 0.0714,
+            "ai_caught_of": 14
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.1429,
+            "ai_caught_of": 14
+          }
+        },
+        "gpt-5.6-terra-pro": {
+          "before": {
+            "ai_caught": 0.2857,
+            "ai_caught_of": 7
+          },
+          "words": {
+            "ai_caught": 0.5714,
+            "ai_caught_of": 7
+          },
+          "neural": {
+            "ai_caught": 0.7143,
+            "ai_caught_of": 7
+          },
+          "combined": {
+            "ai_caught": 0.8571,
+            "ai_caught_of": 7
+          },
+          "gptzero": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 4
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.75,
+            "ai_caught_of": 4
+          }
+        },
+        "gpt-6-astra": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 20
+          },
+          "words": {
+            "ai_caught": 0.75,
+            "ai_caught_of": 20
+          },
+          "neural": {
+            "ai_caught": 0.95,
+            "ai_caught_of": 20
+          },
+          "combined": {
+            "ai_caught": 0.9,
+            "ai_caught_of": 20
+          },
+          "gptzero": {
+            "ai_caught": 0.375,
+            "ai_caught_of": 8
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.75,
+            "ai_caught_of": 8
+          }
+        },
+        "gpt-6-luna": {
+          "before": {
+            "ai_caught": 0.2258,
+            "ai_caught_of": 31
+          },
+          "words": {
+            "ai_caught": 0.4194,
+            "ai_caught_of": 31
+          },
+          "neural": {
+            "ai_caught": 0.4839,
+            "ai_caught_of": 31
+          },
+          "combined": {
+            "ai_caught": 0.5484,
+            "ai_caught_of": 31
+          },
+          "gptzero": {
+            "ai_caught": 0.2,
+            "ai_caught_of": 20
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.4,
+            "ai_caught_of": 20
+          }
+        },
+        "gpt-6-luna-pro": {
+          "before": {
+            "ai_caught": 0.1538,
+            "ai_caught_of": 26
+          },
+          "words": {
+            "ai_caught": 0.3846,
+            "ai_caught_of": 26
+          },
+          "neural": {
+            "ai_caught": 0.4231,
+            "ai_caught_of": 26
+          },
+          "combined": {
+            "ai_caught": 0.4615,
+            "ai_caught_of": 26
+          },
+          "gptzero": {
+            "ai_caught": 0.3333,
+            "ai_caught_of": 12
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.4167,
+            "ai_caught_of": 12
+          }
+        },
+        "gpt-6-sol": {
+          "before": {
+            "ai_caught": 0.0741,
+            "ai_caught_of": 27
+          },
+          "words": {
+            "ai_caught": 0.4444,
+            "ai_caught_of": 27
+          },
+          "neural": {
+            "ai_caught": 0.5556,
+            "ai_caught_of": 27
+          },
+          "combined": {
+            "ai_caught": 0.5556,
+            "ai_caught_of": 27
+          },
+          "gptzero": {
+            "ai_caught": 0.4286,
+            "ai_caught_of": 14
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 14
+          }
+        },
+        "gpt-6-sol-pro": {
+          "before": {
+            "ai_caught": 0.15,
+            "ai_caught_of": 20
+          },
+          "words": {
+            "ai_caught": 0.7,
+            "ai_caught_of": 20
+          },
+          "neural": {
+            "ai_caught": 0.75,
+            "ai_caught_of": 20
+          },
+          "combined": {
+            "ai_caught": 0.85,
+            "ai_caught_of": 20
+          },
+          "gptzero": {
+            "ai_caught": 0.3333,
+            "ai_caught_of": 6
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.6667,
+            "ai_caught_of": 6
+          }
+        },
+        "gpt-oss-120b": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 4
+          },
+          "words": {
+            "ai_caught": 0.75,
+            "ai_caught_of": 4
+          },
+          "neural": {
+            "ai_caught": 0.75,
+            "ai_caught_of": 4
+          },
+          "combined": {
+            "ai_caught": 0.75,
+            "ai_caught_of": 4
+          },
+          "gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 1
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 1
+          }
+        },
+        "gpt-oss-20b": {
+          "before": {
+            "ai_caught": 0.375,
+            "ai_caught_of": 8
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 8
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 8
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 8
+          },
+          "gptzero": {
+            "ai_caught": 0.6667,
+            "ai_caught_of": 3
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 3
+          }
+        },
+        "grok-4.5": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 1
+          },
+          "words": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 1
+          },
+          "neural": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 1
+          },
+          "combined": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 1
+          }
+        },
+        "grok-4.6": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 8
+          },
+          "words": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 8
+          },
+          "neural": {
+            "ai_caught": 0.125,
+            "ai_caught_of": 8
+          },
+          "combined": {
+            "ai_caught": 0.25,
+            "ai_caught_of": 8
+          },
+          "gptzero": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 6
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.3333,
+            "ai_caught_of": 6
+          }
+        },
+        "grok-4.7": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 23
+          },
+          "words": {
+            "ai_caught": 0.3913,
+            "ai_caught_of": 23
+          },
+          "neural": {
+            "ai_caught": 0.3913,
+            "ai_caught_of": 23
+          },
+          "combined": {
+            "ai_caught": 0.4783,
+            "ai_caught_of": 23
+          },
+          "gptzero": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 8
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.625,
+            "ai_caught_of": 8
+          }
+        },
+        "human": {
+          "before": {
+            "human_flagged": 0.0578,
+            "human_flagged_of": 329
+          },
+          "words": {
+            "human_flagged": 0.0182,
+            "human_flagged_of": 329
+          },
+          "neural": {
+            "human_flagged": 0.0304,
+            "human_flagged_of": 329
+          },
+          "combined": {
+            "human_flagged": 0.0304,
+            "human_flagged_of": 329
+          },
+          "gptzero": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 73
+          },
+          "combined_where_gptzero": {
+            "human_flagged": 0.0411,
+            "human_flagged_of": 73
+          }
+        },
+        "kimi-k2.6": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 7
+          },
+          "words": {
+            "ai_caught": 0.8571,
+            "ai_caught_of": 7
+          },
+          "neural": {
+            "ai_caught": 0.4286,
+            "ai_caught_of": 7
+          },
+          "combined": {
+            "ai_caught": 0.5714,
+            "ai_caught_of": 7
+          },
+          "gptzero": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 2
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 2
+          }
+        },
+        "kimi-k3": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 1
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 1
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 1
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 1
+          }
+        },
+        "llama-3.1-8b-instant": {
+          "before": {
+            "ai_caught": 0.7778,
+            "ai_caught_of": 9
+          },
+          "words": {
+            "ai_caught": 0.8889,
+            "ai_caught_of": 9
+          },
+          "neural": {
+            "ai_caught": 0.6667,
+            "ai_caught_of": 9
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 9
+          },
+          "gptzero": {
+            "ai_caught": 0.8,
+            "ai_caught_of": 5
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 5
+          }
+        },
+        "llama-4-maverick": {
+          "before": {
+            "ai_caught": 0.2727,
+            "ai_caught_of": 11
+          },
+          "words": {
+            "ai_caught": 0.1818,
+            "ai_caught_of": 11
+          },
+          "neural": {
+            "ai_caught": 0.2727,
+            "ai_caught_of": 11
+          },
+          "combined": {
+            "ai_caught": 0.3636,
+            "ai_caught_of": 11
+          },
+          "gptzero": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 4
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 4
+          }
+        },
+        "mimo-v2.6-pro": {
+          "before": {
+            "ai_caught": 0.1,
+            "ai_caught_of": 20
+          },
+          "words": {
+            "ai_caught": 0.45,
+            "ai_caught_of": 20
+          },
+          "neural": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 20
+          },
+          "combined": {
+            "ai_caught": 0.6,
+            "ai_caught_of": 20
+          },
+          "gptzero": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 8
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.75,
+            "ai_caught_of": 8
+          }
+        },
+        "mistral-large-2512": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 9
+          },
+          "words": {
+            "ai_caught": 0.4444,
+            "ai_caught_of": 9
+          },
+          "neural": {
+            "ai_caught": 0.5556,
+            "ai_caught_of": 9
+          },
+          "combined": {
+            "ai_caught": 0.5556,
+            "ai_caught_of": 9
+          },
+          "gptzero": {
+            "ai_caught": 0.3333,
+            "ai_caught_of": 3
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 3
+          }
+        },
+        "mistral-medium-3-5": {
+          "before": {
+            "ai_caught": 0.1,
+            "ai_caught_of": 10
+          },
+          "words": {
+            "ai_caught": 0.6,
+            "ai_caught_of": 10
+          },
+          "neural": {
+            "ai_caught": 0.6,
+            "ai_caught_of": 10
+          },
+          "combined": {
+            "ai_caught": 0.6,
+            "ai_caught_of": 10
+          },
+          "gptzero": {
+            "ai_caught": 0.3333,
+            "ai_caught_of": 6
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.6667,
+            "ai_caught_of": 6
+          }
+        },
+        "muse-glimmer-30b": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 26
+          },
+          "words": {
+            "ai_caught": 0.2308,
+            "ai_caught_of": 26
+          },
+          "neural": {
+            "ai_caught": 0.1154,
+            "ai_caught_of": 26
+          },
+          "combined": {
+            "ai_caught": 0.2308,
+            "ai_caught_of": 26
+          },
+          "gptzero": {
+            "ai_caught": 0.0909,
+            "ai_caught_of": 11
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.0909,
+            "ai_caught_of": 11
+          }
+        },
+        "qwen3-32b": {
+          "before": {
+            "ai_caught": 0.6,
+            "ai_caught_of": 10
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 10
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 10
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 10
+          },
+          "gptzero": {
+            "ai_caught": 0.7143,
+            "ai_caught_of": 7
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 7
+          }
+        },
+        "qwen3.5-plus": {
+          "before": {
+            "ai_caught": 0.5556,
+            "ai_caught_of": 9
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 9
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 9
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 9
+          },
+          "gptzero": {
+            "ai_caught": 0.8333,
+            "ai_caught_of": 6
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 6
+          }
+        },
+        "qwen3.6-plus": {
+          "before": {
+            "ai_caught": 0.2222,
+            "ai_caught_of": 9
+          },
+          "words": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 9
+          },
+          "neural": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 9
+          },
+          "combined": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 9
+          },
+          "gptzero": {
+            "ai_caught": 0.8,
+            "ai_caught_of": 5
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 5
+          }
+        },
+        "qwen3.8-27b": {
+          "before": {
+            "ai_caught": 0.1667,
+            "ai_caught_of": 12
+          },
+          "words": {
+            "ai_caught": 0.3333,
+            "ai_caught_of": 12
+          },
+          "neural": {
+            "ai_caught": 0.4167,
+            "ai_caught_of": 12
+          },
+          "combined": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 12
+          },
+          "gptzero": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 1
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 1
+          }
+        },
+        "qwen3.8-max": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 5
+          },
+          "words": {
+            "ai_caught": 0.2,
+            "ai_caught_of": 5
+          },
+          "neural": {
+            "ai_caught": 0.2,
+            "ai_caught_of": 5
+          },
+          "combined": {
+            "ai_caught": 0.2,
+            "ai_caught_of": 5
+          },
+          "gptzero": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 1
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 1
+          }
+        },
+        "qwen3.8-max-0902": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 19
+          },
+          "words": {
+            "ai_caught": 0.7368,
+            "ai_caught_of": 19
+          },
+          "neural": {
+            "ai_caught": 0.8421,
+            "ai_caught_of": 19
+          },
+          "combined": {
+            "ai_caught": 0.8947,
+            "ai_caught_of": 19
+          },
+          "gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 8
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 8
+          }
+        },
+        "qwen3.8-max-prime": {
+          "before": {
+            "ai_caught": 0.0625,
+            "ai_caught_of": 16
+          },
+          "words": {
+            "ai_caught": 0.625,
+            "ai_caught_of": 16
+          },
+          "neural": {
+            "ai_caught": 0.75,
+            "ai_caught_of": 16
+          },
+          "combined": {
+            "ai_caught": 0.8125,
+            "ai_caught_of": 16
+          },
+          "gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 2
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 1.0,
+            "ai_caught_of": 2
+          }
+        },
+        "unknown": {
+          "before": {
+            "ai_caught": 0.4333,
+            "ai_caught_of": 30
+          },
+          "words": {
+            "ai_caught": 0.2333,
+            "ai_caught_of": 30
+          },
+          "neural": {
+            "ai_caught": 0.4667,
+            "ai_caught_of": 30
+          },
+          "combined": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 30
+          },
+          "gptzero": {
+            "ai_caught": 0.2273,
+            "ai_caught_of": 22
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.5,
+            "ai_caught_of": 22
+          }
+        }
+      },
+      "by_genre": {
+        "ai_paraphrase": {
+          "before": {
+            "ai_caught": 0.0652,
+            "ai_caught_of": 46
+          },
+          "words": {
+            "ai_caught": 0.5435,
+            "ai_caught_of": 46
+          },
+          "neural": {
+            "ai_caught": 0.6957,
+            "ai_caught_of": 46
+          },
+          "combined": {
+            "ai_caught": 0.7609,
+            "ai_caught_of": 46
+          },
+          "gptzero": {
+            "ai_caught": 0.2391,
+            "ai_caught_of": 46
+          }
+        },
+        "ai_raw": {
+          "before": {
+            "ai_caught": 0.1475,
+            "ai_caught_of": 705
+          },
+          "words": {
+            "ai_caught": 0.5745,
+            "ai_caught_of": 705
+          },
+          "neural": {
+            "ai_caught": 0.6014,
+            "ai_caught_of": 705
+          },
+          "combined": {
+            "ai_caught": 0.6865,
+            "ai_caught_of": 705
+          },
+          "gptzero": {
+            "ai_caught": 0.602,
+            "ai_caught_of": 196
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.7143,
+            "ai_caught_of": 196
+          }
+        },
+        "human/biomedical": {
+          "before": {
+            "human_flagged": 0.0769,
+            "human_flagged_of": 13
+          },
+          "words": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 13
+          },
+          "neural": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 13
+          },
+          "combined": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 13
+          },
+          "gptzero": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 2
+          },
+          "combined_where_gptzero": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 2
+          }
+        },
+        "human/docs": {
+          "before": {
+            "human_flagged": 0.04,
+            "human_flagged_of": 50
+          },
+          "words": {
+            "human_flagged": 0.1,
+            "human_flagged_of": 50
+          },
+          "neural": {
+            "human_flagged": 0.1,
+            "human_flagged_of": 50
+          },
+          "combined": {
+            "human_flagged": 0.1,
+            "human_flagged_of": 50
+          },
+          "gptzero": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 10
+          },
+          "combined_where_gptzero": {
+            "human_flagged": 0.1,
+            "human_flagged_of": 10
+          }
+        },
+        "human/essay": {
+          "before": {
+            "human_flagged": 0.0641,
+            "human_flagged_of": 78
+          },
+          "words": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 78
+          },
+          "neural": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 78
+          },
+          "combined": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 78
+          },
+          "gptzero": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 22
+          },
+          "combined_where_gptzero": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 22
+          }
+        },
+        "human/learner": {
+          "before": {
+            "human_flagged": 0.0341,
+            "human_flagged_of": 88
+          },
+          "words": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 88
+          },
+          "neural": {
+            "human_flagged": 0.0227,
+            "human_flagged_of": 88
+          },
+          "combined": {
+            "human_flagged": 0.0227,
+            "human_flagged_of": 88
+          },
+          "gptzero": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 18
+          },
+          "combined_where_gptzero": {
+            "human_flagged": 0.0556,
+            "human_flagged_of": 18
+          }
+        },
+        "human/old_testset": {
+          "before": {
+            "human_flagged": 0.2667,
+            "human_flagged_of": 15
+          },
+          "words": {
+            "human_flagged": 0.0667,
+            "human_flagged_of": 15
+          },
+          "neural": {
+            "human_flagged": 0.2,
+            "human_flagged_of": 15
+          },
+          "combined": {
+            "human_flagged": 0.2,
+            "human_flagged_of": 15
+          },
+          "gptzero": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 4
+          },
+          "combined_where_gptzero": {
+            "human_flagged": 0.25,
+            "human_flagged_of": 4
+          }
+        },
+        "human/speech": {
+          "before": {
+            "human_flagged": 0.0471,
+            "human_flagged_of": 85
+          },
+          "words": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 85
+          },
+          "neural": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 85
+          },
+          "combined": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 85
+          },
+          "gptzero": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 17
+          },
+          "combined_where_gptzero": {
+            "human_flagged": 0.0,
+            "human_flagged_of": 17
+          }
+        },
+        "humanized/cleverhumanizer": {
+          "before": {
+            "ai_caught": 0.2,
+            "ai_caught_of": 80
+          },
+          "words": {
+            "ai_caught": 0.125,
+            "ai_caught_of": 80
+          },
+          "neural": {
+            "ai_caught": 0.1375,
+            "ai_caught_of": 80
+          },
+          "combined": {
+            "ai_caught": 0.125,
+            "ai_caught_of": 80
+          },
+          "gptzero": {
+            "ai_caught": 0.0625,
+            "ai_caught_of": 48
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.125,
+            "ai_caught_of": 48
+          }
+        },
+        "humanized/rephrasy": {
+          "before": {
+            "ai_caught": 0.1,
+            "ai_caught_of": 60
+          },
+          "words": {
+            "ai_caught": 0.3,
+            "ai_caught_of": 60
+          },
+          "neural": {
+            "ai_caught": 0.2333,
+            "ai_caught_of": 60
+          },
+          "combined": {
+            "ai_caught": 0.2833,
+            "ai_caught_of": 60
+          },
+          "gptzero": {
+            "ai_caught": 0.2708,
+            "ai_caught_of": 48
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.3125,
+            "ai_caught_of": 48
+          }
+        },
+        "humanized/stealthgpt": {
+          "before": {
+            "ai_caught": 0.01,
+            "ai_caught_of": 100
+          },
+          "words": {
+            "ai_caught": 0.71,
+            "ai_caught_of": 100
+          },
+          "neural": {
+            "ai_caught": 0.39,
+            "ai_caught_of": 100
+          },
+          "combined": {
+            "ai_caught": 0.71,
+            "ai_caught_of": 100
+          },
+          "gptzero": {
+            "ai_caught": 0.8776,
+            "ai_caught_of": 49
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.7551,
+            "ai_caught_of": 49
+          }
+        },
+        "humanized/undetectableai": {
+          "before": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 1
+          },
+          "words": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 1
+          },
+          "neural": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 1
+          },
+          "combined": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 1
+          },
+          "gptzero": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 1
+          }
+        },
+        "humanized/undetectedgpt": {
+          "before": {
+            "ai_caught": 0.05,
+            "ai_caught_of": 60
+          },
+          "words": {
+            "ai_caught": 0.05,
+            "ai_caught_of": 60
+          },
+          "neural": {
+            "ai_caught": 0.0167,
+            "ai_caught_of": 60
+          },
+          "combined": {
+            "ai_caught": 0.05,
+            "ai_caught_of": 60
+          },
+          "gptzero": {
+            "ai_caught": 0.0,
+            "ai_caught_of": 47
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.0213,
+            "ai_caught_of": 47
+          }
+        },
+        "humanized/walterwrites": {
+          "before": {
+            "ai_caught": 0.1667,
+            "ai_caught_of": 60
+          },
+          "words": {
+            "ai_caught": 0.0667,
+            "ai_caught_of": 60
+          },
+          "neural": {
+            "ai_caught": 0.1,
+            "ai_caught_of": 60
+          },
+          "combined": {
+            "ai_caught": 0.1333,
+            "ai_caught_of": 60
+          },
+          "gptzero": {
+            "ai_caught": 0.125,
+            "ai_caught_of": 48
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.125,
+            "ai_caught_of": 48
+          }
+        },
+        "humanized/writehuman": {
+          "before": {
+            "ai_caught": 0.2,
+            "ai_caught_of": 60
+          },
+          "words": {
+            "ai_caught": 0.1333,
+            "ai_caught_of": 60
+          },
+          "neural": {
+            "ai_caught": 0.05,
+            "ai_caught_of": 60
+          },
+          "combined": {
+            "ai_caught": 0.1167,
+            "ai_caught_of": 60
+          },
+          "gptzero": {
+            "ai_caught": 0.0889,
+            "ai_caught_of": 45
+          },
+          "combined_where_gptzero": {
+            "ai_caught": 0.1556,
+            "ai_caught_of": 45
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "setup": {
+    "learned_from": 2994,
+    "learned_from_that_got_past": 127
+  },
+  "recent": {
+    "texts": 100,
+    "none": {
+      "past_trained": 0.01,
+      "past_hardened": 0.02,
+      "same_words": 1.0
+    },
+    "one_rewrite": {
+      "past_trained": 0.02,
+      "past_hardened": 0.03,
+      "same_words": 0.5401
+    },
+    "open": {
+      "past_trained": 0.25,
+      "past_hardened": 0.03,
+      "same_words": 0.6312
+    },
+    "open_again": {
+      "past_trained": 0.17,
+      "past_hardened": 0.11,
+      "same_words": 0.644
+    }
+  },
+  "stored": {
+    "texts": 48,
+    "none": {
+      "past_trained": 0.0,
+      "past_hardened": 0.0,
+      "same_words": 1.0
+    },
+    "one_rewrite": {
+      "past_trained": 0.2292,
+      "past_hardened": 0.1667,
+      "same_words": 0.4738
+    },
+    "open": {
+      "past_trained": 0.6875,
+      "past_hardened": 0.3125,
+      "same_words": 0.5617
+    },
+    "open_again": {
+      "past_trained": 0.4583,
+      "past_hardened": 0.75,
+      "same_words": 0.5647
+    }
+  }
+}
