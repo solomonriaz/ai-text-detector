@@ -1,0 +1,29 @@
+name: score-more
+on:
+  push:
+    branches: [claude/newer-ais-vbfq1r]
+    paths: [lab/go18.txt]
+permissions: {contents: read, actions: read}
+env: {DNNL_DEFAULT_FPMATH_MODE: BF16, HF_HUB_OFFLINE: "1"}
+jobs:
+  score:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: {part: [electra, roberta, deberta], n: [0, 1, 2]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: newer-75e3504c285ff6f94eeaedf39c17d0f77abe2c366c18e90ee4a9249f195ca4d9, fail-on-cache-miss: true}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "more-${{ matrix.part }}-*", merge-multiple: true, path: more, run-id: "52983178431", github-token: "${{ github.token }}"}
+      - run: PYTHONPATH=. python -u lab/score_more.py ${{ matrix.part }} ${{ matrix.n }} 3
+      - uses: actions/upload-artifact@v4
+        with: {name: "scored-${{ matrix.part }}-${{ matrix.n }}", path: "*.npy", retention-days: 90}
+      - if: matrix.n == 0
+        uses: actions/upload-artifact@v4
+        with: {name: "averaged-${{ matrix.part }}", path: averaged, retention-days: 90}
