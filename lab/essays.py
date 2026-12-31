@@ -25,3 +25,4 @@ for part in newer.NEURAL: d[part] = Neural("cpu", newer.MODELS / part).score(lis
 layer, limit = pickle.loads((newer.MODELS / "joined.pkl").read_bytes())
 d["joined"] = layer.decision_function(np.c_[d.words, d[list(newer.NEURAL)].mean(axis=1)]); d["length"] = d.text.str.len()
 print("limit", limit); print("CSV"); print(d.drop(columns="text").to_csv(index=False)); print("END")
+# restarted with the saved training texts
