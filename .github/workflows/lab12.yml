@@ -1,0 +1,39 @@
+# The full run of newer.py, started by hand from the Actions tab. It takes about
+# six hours on standard Arm runners, which are free for a public repository.
+name: join
+
+on:
+  push:
+    branches: [claude/newer-ais-vbfq1r]
+    paths: [lab/go12.txt]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  DNNL_DEFAULT_FPMATH_MODE: BF16  # lets PyTorch use the runner's half-precision maths
+  HC3_RUN: "52660425029"          # the experiment run whose cached paraphrases to reuse
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "scores-*", path: models/newer, merge-multiple: true, run-id: "52838222820", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "share-*", path: ., merge-multiple: true, run-id: "52900980576", github-token: "${{ github.token }}"}
+      - run: PYTHONPATH=. python -u lab/join.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: newer-results
+          path: |
+            metrics_newer.json
+            models/newer/joined.pkl
+            models/newer/scores.parquet
