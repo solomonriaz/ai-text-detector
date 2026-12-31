@@ -1,0 +1,16 @@
+name: bench
+on:
+  push:
+    branches: [claude/newer-ais-vbfq1r]
+    paths: [lab/bench.py]
+permissions: {contents: read}
+jobs:
+  bench:
+    runs-on: ubuntu-24.04-arm
+    env: {DNNL_DEFAULT_FPMATH_MODE: BF16}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python -u lab/bench.py
