@@ -1,0 +1,23 @@
+name: essays
+on:
+  push:
+    branches: [claude/newer-ais-vbfq1r]
+    paths: [lab/essays.py]
+permissions: {contents: read, actions: read}
+jobs:
+  essays:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    env: {DNNL_DEFAULT_FPMATH_MODE: BF16, RUN: "52838222820"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "newer-{words,electra,roberta,deberta}", merge-multiple: true, path: models, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {name: newer-results, path: ., run-id: "52911775065", github-token: "${{ github.token }}"}
+      - run: python -u lab/essays.py
