@@ -42,7 +42,9 @@ def windows(ids: list[int], size: int, most: int = MAX_WINDOWS) -> list[list[int
 class Neural:
     def __init__(self, device: str, name: str):
         self.tok = AutoTokenizer.from_pretrained(name)
-        self.model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=1, dtype=torch.float32)
+        # PyTorch's own attention is four times slower than "eager" in half precision on Arm processors.
+        self.model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=1, dtype=torch.float32,
+                                                                        attn_implementation="eager")
         self.model.to(device)
         self.device = device
         # Half precision only where the hardware has it: elsewhere it is far slower.
