@@ -1,0 +1,20 @@
+name: before-essays
+on:
+  push:
+    branches: [claude/newer-ais-vbfq1r]
+    paths: [lab/before_essays.py]
+permissions: {contents: read, actions: read}
+jobs:
+  before:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    env: {GH_TOKEN: "${{ github.token }}", DNNL_DEFAULT_FPMATH_MODE: BF16}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements.txt
+      - run: |
+          gh run download 52660425029 --name hc3-results --dir hc3 && mkdir -p cache models/newer && cp hc3/cache/*paraphrased.json cache/
+          python scripts/download.py
+          PYTHONPATH=. python -u lab/before_essays.py
