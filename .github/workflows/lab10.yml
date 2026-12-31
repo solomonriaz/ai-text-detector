@@ -29,7 +29,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {pattern: "newer-{words,electra,roberta,deberta}", merge-multiple: true, path: models, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
       - uses: actions/download-artifact@v4
-        with: {name: newer-results, path: ., run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+        with: {name: newer-results, path: ., run-id: "52911775065", github-token: "${{ github.token }}"}
       - uses: actions/download-artifact@v4
         with: {pattern: "rewrites-*", merge-multiple: true, path: cache/redteam_newer, run-id: "52839750275", github-token: "${{ github.token }}"}
       - run: python -u redteam_newer.py study
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {pattern: "newer-{words,electra,roberta,deberta}", merge-multiple: true, path: models, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
       - uses: actions/download-artifact@v4
-        with: {name: newer-results, path: ., run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+        with: {name: newer-results, path: ., run-id: "52911775065", github-token: "${{ github.token }}"}
       - uses: actions/download-artifact@v4
         with: {pattern: "rewrites-*", merge-multiple: true, path: cache/redteam_newer, run-id: "52839750275", github-token: "${{ github.token }}"}
       - run: python -u redteam_newer.py attack
@@ -74,7 +74,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {pattern: "newer-{words,electra,roberta,deberta}", merge-multiple: true, path: models, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
       - uses: actions/download-artifact@v4
-        with: {name: newer-results, path: ., run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+        with: {name: newer-results, path: ., run-id: "52911775065", github-token: "${{ github.token }}"}
       - uses: actions/download-artifact@v4
         with: {name: lessons, path: cache/redteam_newer}
       - run: python -u redteam_newer.py harden ${{ matrix.part }}
@@ -96,7 +96,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {pattern: "newer-{words,electra,roberta,deberta}", merge-multiple: true, path: models, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
       - uses: actions/download-artifact@v4
-        with: {name: newer-results, path: ., run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+        with: {name: newer-results, path: ., run-id: "52911775065", github-token: "${{ github.token }}"}
       - uses: actions/download-artifact@v4
         with: {name: scores-before, path: models/newer, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
       - uses: actions/download-artifact@v4
