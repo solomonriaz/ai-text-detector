@@ -14,11 +14,12 @@ Training pool (train.parquet), about 240,000 English texts:
 - ghostbuster: stories, essays and news by people, GPT-3.5 and Claude (CC BY 3.0)
 - hc3, hc3_para: the training answers of experiment.py, and paraphrases of others
 
-Tests (tests.parquet), never trained on. The first four come with GPTZero's own verdict:
+Tests (tests.parquet), never trained on. The first five come with GPTZero's own verdict:
 - epoch:     Epoch AI, July 2026. 99 authors, and three AIs asked plainly or shown the author's style
 - articles:  Russell et al., 2025. Magazine and news articles, five ways of making the AI ones
 - chicago:   Jabarian and Imas, 2025. Six kinds of writing, four AIs
 - september: WasItAIGenerated, September 2026, English part. 46 AIs, and commercial humanizers
+- essays:    GEDE, 2025. Students' essays, and two AIs writing, polishing or paraphrasing them
 - hc3:       the test answers of experiment.py, and their paraphrases
 
 A training text that shares wording with a test is dropped. The texts are downloaded for
@@ -31,8 +32,10 @@ import hashlib
 import json
 import pathlib
 import re
+import sqlite3
 import subprocess
 import sys
+import zipfile
 import zlib
 from itertools import islice
 
@@ -49,6 +52,8 @@ GIT = {
     "epoch": ("jaeholee-brown/ai-text-detectors", "3f5ed200e212ef5ca957b6f5675d99ed29ff3c3c"),
     "articles": ("jenna-russell/human_detectors", "afcf03d14d2da4a038d8d0fafa5ec779dd858181"),
     "chicago": ("brianjabarian/DetectionAI", "5610637e3df52e107e642ed151e7f842b15f79d2"),
+    "essays": ("lukasgehring/Assessing-LLM-Text-Detection-in-Educational-Contexts",
+               "fc84dfe33619eefbc3a6014c191ad9a43f8543cc"),
     "stories": ("lechmazur/writing", "711b93a0965fd273fe623b3a451b2f28f183d27e"),
 }
 HUB = {
@@ -144,6 +149,27 @@ def september_rows():
                "gptzero": r.gptzero_label == "ai" if pd.notna(r.gptzero_label) else None}
 
 
+def essays_rows():
+    """Every essay by a student, and the ones by AIs that the study put to GPTZero."""
+    folder = repository("essays") / "database"
+    if not (folder / "database.db").exists():
+        zipfile.ZipFile(folder / "database.db.zip").extract("database.db", folder)
+    found = sqlite3.connect(folder / "database.db").execute("""
+        SELECT answers.answer, answers.is_human, datasets.name, jobs.prompt_mode, jobs.model, verdict.p
+        FROM answers JOIN questions ON questions.id = answers.question_id
+        JOIN datasets ON datasets.id = questions.dataset_id
+        LEFT JOIN jobs ON jobs.id = answers.job_id
+        LEFT JOIN (SELECT answer_id, CAST(prediction AS REAL) AS p FROM predictions
+                   JOIN experiments ON experiments.id = experiment_id WHERE experiments.model = 'gpt-zero') AS verdict
+        ON verdict.answer_id = answers.id
+        WHERE answers.answer IS NOT NULL AND (answers.is_human OR verdict.p IS NOT NULL) ORDER BY answers.id""")
+    kinds = {"task": "written", "improve-human": "polished", "dipper": "paraphrased"}
+    for text, by_person, source, way, model, p in found:
+        yield {"text": text, "label": int(not by_person), "genre": source, "model": "human" if by_person else model,
+               "kind": "human" if by_person else kinds[re.sub(r"-\d+$", "", way)],
+               "gptzero": None if p is None else p > 0.5}
+
+
 def hc3_rows():
     _, (human, ai), cache = hc3_answers()
     for kind, texts in (("human", human), ("ai", ai), ("paraphrased", cache["test_ai_paraphrased"])):
@@ -154,7 +180,7 @@ def hc3_rows():
 
 def tests() -> pd.DataFrame:
     sets = {"epoch": epoch_rows, "articles": articles_rows, "chicago": chicago_rows,
-            "september": september_rows, "hc3": hc3_rows}
+            "september": september_rows, "essays": essays_rows, "hc3": hc3_rows}
     d = pd.DataFrame([{"set": name, **row} for name, rows in sets.items() for row in rows()])
     d["raw"], d["text"] = d.text.map(clean), d.text.map(plain)
     return d[d.text.str.len() >= 100].reset_index(drop=True)

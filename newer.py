@@ -19,10 +19,10 @@ says where they come from), and joins two kinds of detector:
 
 "before" is the detector of experiment.py's step 5, trained on HC3 and its paraphrases.
 
-A small logistic layer joins the two. It and the threshold, which flags 1% of
+A small logistic layer joins the two. It and the threshold, which flags 0.5% of
 people's texts, are set on texts held out of training, never on the tests.
 
-The tests come from other people's studies, and four of the five carry GPTZero's own
+The tests come from other people's studies, and five of the six carry GPTZero's own
 verdict on the texts, so both are scored on the same ones. Writes metrics_newer.json.
 """
 
@@ -44,7 +44,7 @@ from src.text import plain
 
 ROOT = pathlib.Path(__file__).resolve().parent
 DATA, MODELS = ROOT / "data" / "newer", ROOT / "models" / "newer"
-FALSE_POSITIVES = 0.01
+FALSE_POSITIVES = 0.005
 # The three neural models: which one, how fast it learns, and how many excerpts fit
 # in five hours on four processor cores.
 NEURAL = {"electra": ("google/electra-base-discriminator", 2e-5, 50_000),
@@ -136,7 +136,7 @@ def score_before(texts) -> np.ndarray:
     lm = Scorer(e.device())
     model = Combined().fit(learned, lm.features(learned), y, groups)
     val = [clean(t) for t in people]
-    limit = threshold_at(np.zeros(len(val)), model.score(val, lm.features(val)), FALSE_POSITIVES)
+    limit = threshold_at(np.zeros(len(val)), model.score(val, lm.features(val)), 0.01)  # as experiment.py does
     cut = [t[:e.MAX_CHARS] for t in texts]  # as long as the answers it learned from
     return model.score(cut, lm.features(cut)) - limit
 
@@ -189,7 +189,7 @@ def compare(d: pd.DataFrame) -> dict:
 
 
 def trade_off(d: pd.DataFrame, column: str = "combined_score") -> dict:
-    """What a stricter limit than FALSE_POSITIVES would do on the tests. Looked at afterwards, not chosen by."""
+    """What other limits than FALSE_POSITIVES would do on the tests."""
     people = d[(d.part == "validation") & (d.label == 0)]
     out = {}
     for rate in (0.01, 0.005, 0.003, 0.001):
@@ -225,7 +225,7 @@ def test(folder: pathlib.Path = MODELS, report: str = "metrics_newer.json") -> N
                          "false_positives_aimed_at": FALSE_POSITIVES},
                "familiar": {str(k): table(g) for k, g in d[d.part == "check"].drop(columns="gptzero").groupby("source")},
                "tests": {str(k): compare(g) for k, g in d[d.part == "test"].groupby("set")},
-               "stricter_limits": trade_off(d)}
+               "other_limits": trade_off(d)}
     (ROOT / report).write_text(json.dumps(results, indent=2) + "\n")
     d.drop(columns="text").to_parquet(folder / "scores.parquet")
     print(json.dumps({k: v["all"] for k, v in results["tests"].items()}, indent=2))

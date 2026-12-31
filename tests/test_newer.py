@@ -1,9 +1,12 @@
+import sqlite3
+
 import numpy as np
 import pandas as pd
 
 import experiment
 import newer
 import redteam_newer
+from scripts import download_newer
 from scripts.download_newer import shared, wordings
 from src.detector import WordStream
 from src.neural import WINDOW, crop, windows
@@ -92,3 +95,22 @@ def test_version_takes_the_asked_rewrite_or_the_last_one():
     assert redteam_newer.version(text, ways, 0) == "The ship went at dawn. Nobody waved."
     assert redteam_newer.version(text, ways, 9) == "Off it went at dawn. Nobody waved."
     assert redteam_newer.version(text, ways, 0, keep=lambda i: True) == text
+
+
+def test_essays_come_with_who_wrote_them_and_gptzeros_verdict(tmp_path, monkeypatch):
+    (tmp_path / "database").mkdir()
+    db = sqlite3.connect(tmp_path / "database" / "database.db")
+    db.executescript("""
+        CREATE TABLE answers (id, question_id, job_id, is_human, answer); CREATE TABLE questions (id, dataset_id);
+        CREATE TABLE datasets (id, name); CREATE TABLE jobs (id, prompt_mode, model);
+        CREATE TABLE predictions (experiment_id, answer_id, prediction); CREATE TABLE experiments (id, model);
+        INSERT INTO datasets VALUES (1, 'BAWE'); INSERT INTO questions VALUES (1, 1);
+        INSERT INTO jobs VALUES (1, 'improve-human', 'gpt-4o-mini'), (2, 'dipper-7', 'dipper');
+        INSERT INTO answers VALUES (1, 1, NULL, 1, 'mine'), (2, 1, 1, 0, 'polished'), (3, 1, 2, 0, 'reworded'),
+                                   (4, 1, 1, 0, 'never put to GPTZero'), (5, 1, NULL, 1, NULL);
+        INSERT INTO experiments VALUES (1, 'gpt-zero'), (2, 'roberta');
+        INSERT INTO predictions VALUES (1, 2, '0.9'), (1, 3, '0.2'), (2, 4, '0.9');""")
+    db.commit()
+    monkeypatch.setattr(download_newer, "repository", lambda name: tmp_path)
+    rows = [(r["text"], r["label"], r["kind"], r["gptzero"]) for r in download_newer.essays_rows()]
+    assert rows == [("mine", 0, "human", None), ("polished", 1, "polished", True), ("reworded", 1, "paraphrased", False)]
