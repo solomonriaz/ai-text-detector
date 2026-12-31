@@ -1,11 +1,11 @@
 # The full run of newer.py, started by hand from the Actions tab. It takes about
 # six hours on standard Arm runners, which are free for a public repository.
-name: before
+name: shares
 
 on:
   push:
     branches: [claude/newer-ais-vbfq1r]
-    paths: [lab/before.py]
+    paths: [lab/share.py]
 
 permissions:
   contents: read
@@ -16,11 +16,12 @@ env:
   HC3_RUN: "52660425029"          # the experiment run whose cached paraphrases to reuse
 
 jobs:
-  before:  # the detector of experiment.py, on the same texts
+  score:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 240
-    strategy: {fail-fast: false, matrix: {n: [0, 1, 2]}}
-    env: {GH_TOKEN: "${{ github.token }}"}
+    strategy:
+      fail-fast: false
+      matrix: {part: [electra, roberta], n: [0, 1, 2, 3]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,10 +29,9 @@ jobs:
       - run: pip install -r requirements.txt
       - uses: actions/cache/restore@v4
         with: {path: data/newer/*.parquet, key: "newer-${{ hashFiles('scripts/download_newer.py', 'src/text.py', 'experiment.py') }}", fail-on-cache-miss: true}
-      - run: |
-          gh run download $HC3_RUN --name hc3-results --dir hc3 && mkdir -p cache models/newer && cp hc3/cache/*paraphrased.json cache/
-          python scripts/download.py
-          PYTHONPATH=. python -u lab/before.py ${{ matrix.n }}
+      - uses: actions/download-artifact@v4
+        with: {name: "newer-${{ matrix.part }}", path: models, run-id: "52838222820", github-token: "${{ github.token }}"}
+      - run: PYTHONPATH=. python -u lab/share.py ${{ matrix.part }} ${{ matrix.n }} 4
       - uses: actions/upload-artifact@v4
-        with: {name: "before-${{ matrix.n }}", path: "before*.npy"}
+        with: {name: "share-${{ matrix.part }}-${{ matrix.n }}", path: "*.npy"}
 
