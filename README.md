@@ -4,9 +4,10 @@
 
 Detecting ChatGPT-written answers, attacking the detectors with a
 paraphrasing "humanizer", then hardening one with adversarial training.
-Then combining both detectors, and testing them on an AI, topics and
-writers they never saw. Every result is measured on held-out questions
-from HC3 or held-out assignments from Ghostbuster.
+Then combining both detectors, testing them on an AI, topics and writers
+they never saw, and [training a new one on 100 AIs](#newer-ais-next-to-gptzero)
+to compare with GPTZero on the same texts. Every result is measured on
+texts held out of training.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/results-dark.svg">
@@ -185,6 +186,97 @@ come from an AI model, as does the reader, so its scores may be kind. The LM
 statistics are from GPT-1. Step 6 of `experiment.py` runs the same attack
 with paraphrases from T5 on HC3, and has no result yet.
 
+## Newer AIs, next to GPTZero
+
+Everything above learned from early ChatGPT, GPT-3.5 and an early Claude,
+and it shows: the best detector of `experiment.py` catches 4% of a 2026
+test. `newer.py` trains a new one on 224,000 texts by 100 AIs and many
+kinds of human writers (`scripts/download_newer.py` lists the sources). One
+small logistic layer joins two parts:
+
+- **Words:** a hashed version of the word model above, trained on four
+  million excerpts.
+- **Neural:** ELECTRA base, RoBERTa base and DeBERTa v3 small, each
+  fine-tuned on 50,000 to 80,000 excerpts. Their scores are averaged.
+
+The tests come from other people's studies. None of their texts is trained
+on, and training texts that share wording with them are dropped. All but
+HC3 carry GPTZero's own verdicts, so both are measured on the same texts. The threshold flags 1% of people on *validation* texts and was set
+before the tests were scored. "Before" is the last detector in the HC3 table.
+From `metrics_newer.json`:
+
+| Test | AI caught: before | **new** | GPTZero | People flagged: before | **new** | GPTZero |
+|---|---:|---:|---:|---:|---:|---:|
+| Epoch AI, July 2026: 495 texts by people, 594 by Claude Opus 4.8, GPT-5.5 and Gemini 3.1 Pro | 4.0% | **91.6%** | 94.3% | 2.8% | **2.0%** | 0.0% |
+| Chicago, 2025: 1,977 by people, 7,940 by GPT-4.1, Claude 4 and Gemini 2.0 Flash | 8.3% | **99.4%** | 98.8% | 1.4% | **0.5%** | 0.8% |
+| Magazine articles, 2025: 150 by people, 150 by GPT-4o, Claude and o1-pro | 41.3% | **100.0%** | 84.0% | 2.0% | **6.7%** | 0.7% |
+| WasItAIGenerated, September 2026: 329 by people, 705 straight from dozens of AIs | 14.8% | **68.9%** | 60.2%* | 5.8% | **3.6%** | 0.0%* |
+| The same, 421 AI texts put through commercial humanizers | 11.4% | **28.0%** | 24.1%* | | | |
+| HC3, 2022: 1,499 by people, 1,500 by ChatGPT | 98.5% | **99.6%** | – | 1.0% | **2.9%** | – |
+| HC3, the 1,500 paraphrased | 96.3% | **99.3%** | – | | | |
+
+\* Its verdict is public for only 196 of the AI texts, 286 of the humanized
+ones and 73 of the people's. On those the new detector catches 69.4% and
+25.9%, and flags 5.5%. GPTZero called another 23% of the AI texts "mixed",
+which counts as not caught here.
+
+- **It is close to GPTZero, not as good.** Over all 2,695 texts by people
+  with a GPTZero verdict, the new detector flags 34 and GPTZero 16. It
+  catches slightly more AI text on the large Chicago test and much more of
+  the articles, and less of the hardest one: 2026 AIs that were shown five
+  texts by a person and asked to copy the style. It catches 83.2% of those
+  and GPTZero 89.2%. Of the ones asked plainly it catches all 297, and
+  GPTZero 295.
+- **It flags some kinds of people's writing too often:** 10 of 150 magazine
+  articles, 7 of 165 stories in the Epoch AI test and 8 of 50 software
+  manuals. The threshold is right for writing like the training texts, and
+  too low for these.
+- **Got worse:** it flags 2.9% of people's HC3 answers, up from 1.0%, and
+  6.7% of the articles, up from 2.0%.
+- **Commercial humanizers still work.** It catches 28% of their output, and
+  GPTZero does no better.
+
+A stricter threshold trades one for the other. Each cell is AI caught /
+people flagged. These rows were worked out after the tests, so they show what
+is possible and are not a result:
+
+| Threshold: people flagged on validation | Epoch AI | Chicago | Articles | HC3 |
+|---|---:|---:|---:|---:|
+| 1%, as set before the tests | 91.6% / 2.0% | 99.4% / 0.5% | 100.0% / 6.7% | 99.5% / 2.9% |
+| 0.5% | 89.1% / 1.0% | 99.0% / 0.1% | 100.0% / 2.7% | 98.0% / 1.6% |
+| 0.3% | 84.9% / 0.2% | 98.4% / 0.1% | 100.0% / 1.3% | 93.3% / 1.1% |
+| 0.1% | 79.0% / 0.0% | 96.5% / 0.0% | 98.7% / 0.7% | 81.3% / 0.5% |
+
+By kind of writing, in the Chicago and Epoch AI (2026) tests:
+
+| Kind | AI caught: before | **new** | GPTZero | People flagged: before | **new** | GPTZero |
+|---|---:|---:|---:|---:|---:|---:|
+| Novels | 1.4% | **100.0%** | 99.1% | 0.0% | **0.0%** | 0.5% |
+| News | 23.6% | **99.7%** | 99.2% | 3.7% | **0.3%** | 1.0% |
+| Résumés | 36.1% | **100.0%** | 100.0% | 8.3% | **0.0%** | 0.0% |
+| Amazon reviews | 4.4% | **97.1%** | 96.6% | 0.0% | **0.5%** | 2.5% |
+| Restaurant reviews | 0.8% | **98.1%** | 98.4% | 0.0% | **1.1%** | 1.1% |
+| Blogs | 0.9% | **98.8%** | 97.6% | 0.0% | **3.5%** | 0.5% |
+| Blogs, 2026 | 4.0% | **90.9%** | 97.0% | 0.0% | **1.2%** | 0.0% |
+| Fiction, 2026 | 0.0% | **99.5%** | 98.5% | 0.0% | **4.2%** | 0.0% |
+| Science, 2026 | 8.1% | **84.3%** | 87.4% | 8.5% | **0.6%** | 0.0% |
+
+**Turnitin** can't be compared on the same texts: it is only sold to
+schools, and the texts of the study that tested it are not public. That
+study (Kramer and Javorkova, 2026) has it catching 74% of GPT-4o and 53% of
+GPT-5 introductions to papers, with 1 of 100 human ones flagged.
+
+What to keep in mind:
+
+- GPTZero's verdicts are from when each study ran, and it has been updated
+  since.
+- Chicago's four AIs also answer questions in the training texts, on other
+  subjects. Epoch AI's three do not, though relatives of theirs do.
+- The training texts had shortcuts of their own, like HC3's spaces: word
+  counts in half of the AI stories, old-style quotation marks in Reddit's,
+  people's texts cut in mid-sentence. `plain` and `whole` in `src/text.py`
+  remove what an audit found, for both sides.
+
 ## Run it
 
 ```bash
@@ -200,6 +292,10 @@ python generalize.py         # ~4 min on 4 CPU cores, no GPU
 python redteam.py            # hours on a CPU: 1,400 texts attacked
 ```
 
+`newer.py` takes about 20 hours on four processor cores. The "newer AIs"
+workflow spreads it over free GitHub runners, and the commands are at the top
+of the file. Once trained, `python newer.py check FILE` scores a text.
+
 ## Limitations
 
 - **The hardened detector has seen this attacker.** Test and training
@@ -207,9 +303,9 @@ python redteam.py            # hours on a CPU: 1,400 texts attacked
   (another model, human editing, mixed rewrites) would very likely get
   through more often. This shows that adversarial training works against
   a known attack, not that it works against every attack.
-- **2022 and 2023 models only.** HC3 answers come from early ChatGPT, and
-  Ghostbuster's from GPT-3.5 and an early Claude. Newer models are not
-  covered.
+- **2022 and 2023 models only**, for everything but `newer.py`. HC3 answers
+  come from early ChatGPT, and Ghostbuster's from GPT-3.5 and an early
+  Claude.
 - **English texts of 200–1,500 characters.** Short texts are much harder
   to classify.
 - **Do not use this to accuse anyone.** Even at a 1% false-positive rate,
@@ -228,6 +324,11 @@ under the same licence.
 Counter-fitted word vectors (Mrkšić et al., 2016), Apache 2.0. WordNet 3.0.
 Paraphraser `humarin/chatgpt_paraphraser_on_T5_base` (OpenRAIL), scoring
 model GPT-2 (MIT). All are downloaded when run, not included here.
+
+`newer.py` downloads its training texts and tests from the sources listed in
+`scripts/download_newer.py`, each pinned to one revision. Most have an open
+licence (CC BY, MIT, ODC-By). The Epoch AI test and the 2026 stories come
+without one, so nothing from them is included here.
 
 ## License
 
